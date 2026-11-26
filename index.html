@@ -2356,7 +2356,20 @@ var DEFAULT_STORES = [
     { value:"Clermont-Ferrand", display:"PIZZ'ALIF Clermont-Pardieu", addr:"6-8 Boulevard Robert Schuman, 63000 Clermont-Ferrand", siren:"934669748" },
     { value:"Le-Puy-en-Velay", display:"PIZZ'ALIF Le Puy-en-Velay (Y2 Restauration)", addr:"76 Avenue Charles Dupuy, 43700 Brives-Charensac", siren:"99534434800017" }
 ];
-var DEFAULT_INSPECTORS = ["FAYED GHANI","TRABELSI ACHRAF","GUELALTA ABDELRHANY","BOUDJEMAI SOFIANE","KARIM BOUDJEMAI"];
+var DEFAULT_INSPECTORS = ["FAYED GHANI","TRABELSI ACHRAF","GUELALTA ABDELRHANY","GUELALTA DELIL","GUELALTA ABDALLAH","BOUDJEMAI SOFIANE","KARIM BOUDJEMAI"];
+// Contrôleurs ajoutés après coup : ajoutés une seule fois aux appareils qui ont déjà la liste en mémoire
+// (s'ils sont supprimés ensuite depuis les Réglages, ils ne reviennent pas).
+var ADDED_INSPECTORS = [{ id:"2026-11-guelalta", names:["GUELALTA DELIL","GUELALTA ABDALLAH"] }];
+function applyAddedInspectors(list) {
+    var changed = false;
+    ADDED_INSPECTORS.forEach(function(a) {
+        var key = 'pizzalif_insp_added_' + a.id;
+        if (localStorage.getItem(key)) return;
+        a.names.forEach(function(n) { if (list.indexOf(n) === -1) { list.push(n); changed = true; } });
+        localStorage.setItem(key, '1');
+    });
+    return changed;
+}
 
 // Changements de propriétaire : appliqués aussi aux appareils qui ont déjà la liste des magasins en mémoire.
 // Un magasin n'est mis à jour que s'il porte encore l'ancien SIREN (les modifications faites à la main sont conservées).
@@ -2388,7 +2401,16 @@ function removeRetiredStores(list) {
 }
 function getStores() { try { var s = localStorage.getItem('pizzalif_stores'); if (s) { var l = JSON.parse(s); var a = applyStoreOwnerChanges(l); var b = removeRetiredStores(l); if (a || b) saveStores(l); return l; } } catch(e) {} return JSON.parse(JSON.stringify(DEFAULT_STORES)); }
 function saveStores(l) { try { localStorage.setItem('pizzalif_stores', JSON.stringify(l)); } catch(e) {} }
-function getInspectors() { try { var s = localStorage.getItem('pizzalif_inspectors'); if (s) return JSON.parse(s); } catch(e) {} return JSON.parse(JSON.stringify(DEFAULT_INSPECTORS)); }
+// Contrôleurs retirés : supprimés aussi des appareils où ils avaient été ajoutés depuis les Réglages.
+var RETIRED_INSPECTORS = [/m'?chachti/i];
+function removeRetiredInspectors(list) {
+    var before = list.length;
+    for (var i = list.length - 1; i >= 0; i--) {
+        if (RETIRED_INSPECTORS.some(function(r) { return r.test(list[i] || ''); })) list.splice(i, 1);
+    }
+    return list.length !== before;
+}
+function getInspectors() { try { var s = localStorage.getItem('pizzalif_inspectors'); if (s) { var l = JSON.parse(s); var a = applyAddedInspectors(l); var b = removeRetiredInspectors(l); if (a || b) saveInspectors(l); return l; } } catch(e) {} return JSON.parse(JSON.stringify(DEFAULT_INSPECTORS)); }
 function saveInspectors(l) { try { localStorage.setItem('pizzalif_inspectors', JSON.stringify(l)); } catch(e) {} }
 function getCustomData() { try { var s = localStorage.getItem('pizzalif_data'); if (s) return JSON.parse(s); } catch(e) {} return null; }
 function saveCustomData() { try { localStorage.setItem('pizzalif_data', JSON.stringify(DATA)); } catch(e) {} }
