@@ -464,9 +464,13 @@
         .radio-btn.conforme:has(input:checked) { background: #059669; border-color: #059669; box-shadow: none; text-shadow: none; }
         .radio-btn.non-conforme:has(input:checked) { background: var(--accent); border-color: var(--accent); box-shadow: none; text-shadow: none; }
         .radio-btn.non-conforme:has(input:checked) span { color: #fff !important; }
-        .radio-btn .dot-p { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #f59e0b; vertical-align: -2px; }
-        .radio-btn.partiel:has(input:checked) { background: #f59e0b; border-color: #f59e0b; box-shadow: none; text-shadow: none; }
-        .radio-btn.partiel:has(input:checked) .dot-p { background: #fff; }
+        .radio-btn .dot-p { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; }
+        .radio-btn.lvl-B .dot-p { background: #2563eb; } .radio-btn.lvl-J .dot-p { background: #eab308; } .radio-btn.lvl-O .dot-p { background: #f97316; }
+        .radio-btn.lvl-B:has(input:checked) { background: #2563eb; border-color: #2563eb; box-shadow: none; }
+        .radio-btn.lvl-J:has(input:checked) { background: #eab308; border-color: #eab308; box-shadow: none; }
+        .radio-btn.lvl-O:has(input:checked) { background: #f97316; border-color: #f97316; box-shadow: none; }
+        .radio-btn[class*="lvl-"]:has(input:checked) .dot-p { background: #fff; }
+        .radio-group { flex-wrap: wrap; }
         .comment-btn { background: #fff; border: 1px solid var(--line); box-shadow: none; border-radius: 10px; }
         .comment-btn:hover { transform: none; box-shadow: none; background: #f7f8fa; border-color: #cfd3da; }
         .comment-btn:active { transform: scale(.97); box-shadow: none; }
@@ -550,7 +554,14 @@
             .category .check-item .comment-btn { padding: 8px 12px; }
         }
         @media print { .rpt-item, .rpt-nc-item { font-size: 13px !important; } }
-    </style>
+        /* 5 niveaux de notation : boutons plus compacts sur téléphone */
+    @media (max-width: 480px) {
+        .category .check-item { gap: 5px; }
+        .category .check-item .radio-group { gap: 5px; }
+        .category .check-item .radio-group .radio-btn { padding: 8px 9px; }
+        .category .check-item .comment-btn { padding: 8px 9px; }
+    }
+</style>
 </head>
 <body>
 <div class="pin-screen" id="pin-screen">
@@ -1124,9 +1135,25 @@ var KPI_GROUPS = [
     { name: 'Dépôt & chaîne du froid', cats: ['depot'], temps: false }
 ];
 
-// Vert = 1 point, orange = ½ point, rouge = 0 point
-function pointValue(v) { return v === 'C' ? 1 : v === 'P' ? 0.5 : 0; }
-function fmtPts(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+// Notation : vert = 1 point, bleu = 0,75, jaune = 0,5, orange = 0,25, rouge = 0
+var LEVELS = {
+    C:  { pts: 1,    name: 'Vert',   color: '#059669', emoji: '🟢' },
+    B:  { pts: 0.75, name: 'Bleu',   color: '#2563eb', emoji: '🔵' },
+    J:  { pts: 0.5,  name: 'Jaune',  color: '#ca8a04', emoji: '🟡' },
+    O:  { pts: 0.25, name: 'Orange', color: '#ea580c', emoji: '🟠' },
+    NC: { pts: 0,    name: 'Rouge',  color: '#e60000', emoji: '🔴' }
+};
+var PARTIAL_LEVELS = ['B', 'J', 'O'];
+function pointValue(v) { return LEVELS[v] ? LEVELS[v].pts : 0; }
+function isPartial(v) { return PARTIAL_LEVELS.indexOf(v) !== -1; }
+function levelText(v) { var l = LEVELS[v]; return l ? l.emoji + ' ' + l.name + ' (' + fmtPts(l.pts) + ' pt)' : ''; }
+function partialRadios(id) {
+    return PARTIAL_LEVELS.map(function(v) {
+        var l = LEVELS[v];
+        return '<label class="radio-btn lvl-' + v + '" title="' + l.name + ' (' + fmtPts(l.pts) + ' point)"><input type="radio" name="' + id + '" value="' + v + '" onchange="updateScores(); handleRadioChange(\'' + id + '\')"> <span class="dot-p"></span></label>';
+    }).join('');
+}
+function fmtPts(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
 
 function computeKpis() {
     return KPI_GROUPS.map(function(g) {
@@ -1306,7 +1333,7 @@ function buildCheckItems() {
                     (item.optional && !(item.sector && SECTORS[item.sector] && SECTORS[item.sector].optional) ? '<label class="item-toggle" title="D\u00e9sactivez si l\u2019\u00e9tablissement n\u2019en dispose pas">' + '<input type="checkbox" id="item-toggle-' + item.id + '" checked onchange="toggleItem(\'' + item.id + '\', this.checked)">' + '<span class="switch"></span><span class="switch-label">Pr\u00e9sent</span></label>' : '') +
                     '<div class="radio-group">' +
                         '<label class="radio-btn conforme" title="Conforme (1 point)"><input type="radio" name="' + item.id + '" value="C" onchange="updateScores(); handleRadioChange(\'' + item.id + '\')"> ✅</label>' +
-                        '<label class="radio-btn partiel" title="Partiellement conforme (½ point)"><input type="radio" name="' + item.id + '" value="P" onchange="updateScores(); handleRadioChange(\'' + item.id + '\')"> <span class="dot-p"></span></label>' +
+                        partialRadios(item.id) +
                         '<label class="radio-btn non-conforme"><input type="radio" name="' + item.id + '" value="NC" onchange="updateScores(); handleRadioChange(\'' + item.id + '\')"> <span style="color:#e60000">✖</span></label>' +
                     '</div>' +
                     '<button class="comment-btn" onclick="togComment(\'cmt-' + item.id + '\')" title="Commentaire">💬</button>' +
@@ -1560,7 +1587,7 @@ function addItem(catKey) {
     document.getElementById('list-' + catKey).insertAdjacentHTML('beforeend',
         '<div class="check-item" id="row-' + id + '"><div class="item-label">' + label + '</div>' +
         '<div class="radio-group"><label class="radio-btn conforme" title="Conforme (1 point)"><input type="radio" name="' + id + '" value="C" onchange="updateScores(); handleRadioChange(\'' + id + '\')"> ✅</label>' +
-        '<label class="radio-btn partiel" title="Partiellement conforme (½ point)"><input type="radio" name="' + id + '" value="P" onchange="updateScores(); handleRadioChange(\'' + id + '\')"> <span class="dot-p"></span></label>' +
+        partialRadios(id) +
         '<label class="radio-btn non-conforme"><input type="radio" name="' + id + '" value="NC" onchange="updateScores(); handleRadioChange(\'' + id + '\')"> <span style="color:#e60000">✖</span></label></div>' +
         '<button class="comment-btn" onclick="togComment(\'cmt-' + id + '\')" title="Commentaire">💬</button>' +
         '<input type="file" accept="image/*" multiple capture="environment" id="photo-input-' + id + '" style="display:none" onchange="handlePhotos(\'' + id + '\', this)">' +
@@ -1641,7 +1668,7 @@ function handleRadioChange(itemId) {
     var cmtDiv = document.getElementById('cmt-' + itemId);
     var reasonsDiv = document.getElementById('nc-reasons-' + itemId);
     if (!cmtDiv) return;
-    if (sel && (sel.value === 'NC' || sel.value === 'P')) {
+    if (sel && (sel.value === 'NC' || isPartial(sel.value))) {
         cmtDiv.classList.add('open'); cmtDiv.classList.add('required');
         if (reasonsDiv) {
             reasonsDiv.style.display = 'block';
@@ -1861,7 +1888,7 @@ function generateReport() {
             if (!byCat[m.cat]) byCat[m.cat] = [];
             byCat[m.cat].push(m.label);
         });
-        var msg = 'Tous les points de contrôle doivent être validés (vert, orange ou rouge) avant de générer le rapport.\n\nPoints manquants :\n';
+        var msg = 'Tous les points de contrôle doivent être notés (vert, bleu, jaune, orange ou rouge) avant de générer le rapport.\n\nPoints manquants :\n';
         Object.keys(byCat).forEach(function(cat) {
             msg += '\n📋 ' + cat + ' :\n• ' + byCat[cat].join('\n• ');
         });
@@ -1872,7 +1899,7 @@ function generateReport() {
     var missingComments = [];
     activeCatKeys().forEach(function(catKey) { activeItems(catKey).forEach(function(item) {
         var nc = document.querySelector('input[name="' + item.id + '"]:checked');
-        if (nc && (nc.value === 'NC' || nc.value === 'P')) { var cd = document.getElementById('cmt-' + item.id); var ta = cd ? cd.querySelector('textarea') : null;
+        if (nc && (nc.value === 'NC' || isPartial(nc.value))) { var cd = document.getElementById('cmt-' + item.id); var ta = cd ? cd.querySelector('textarea') : null;
             if (!ta || !ta.value.trim()) missingComments.push(item.label); }
     }); });
     if (missingComments.length > 0) {
@@ -1905,7 +1932,7 @@ function generateReport() {
     var ctrlTime = document.getElementById('ctrl-time').value || '';
     var dateStr = ctrlDate ? new Date(ctrlDate + 'T00:00:00').toLocaleDateString('fr-FR', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) : new Date().toLocaleDateString('fr-FR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
 
-    var totalC = 0, totalNC = 0, totalP = 0, totalItems = 0, nonConformes = [], partiels = [];
+    var totalC = 0, totalNC = 0, totalP = 0, totalPLoss = 0, totalItems = 0, nonConformes = [], partiels = [];
     var catHtml = '';
     activeCatKeys().forEach(function(catKey) {
         var cat = DATA[catKey]; var catC = 0, catNC = 0, catTotal = activeItems(catKey).length; var itemsHtml = '';
@@ -1915,9 +1942,9 @@ function generateReport() {
             var cmtDiv = document.getElementById('cmt-' + item.id);
             var comment = cmtDiv ? (cmtDiv.querySelector('textarea').value || '') : '';
             var photos = photoStore[item.id] || [];
-            if (val === 'C') { catC++; totalC++; } else if (val === 'P') { catC += 0.5; totalC += 0.5; totalP++; partiels.push({ cat: cat.name, label: item.label, comment: comment }); } else if (val === 'NC') { catNC++; totalNC++; nonConformes.push({ cat: cat.name, label: item.label, comment: comment }); }
+            if (val === 'C') { catC++; totalC++; } else if (isPartial(val)) { var pv = pointValue(val); catC += pv; totalC += pv; totalP++; totalPLoss += 1 - pv; partiels.push({ cat: cat.name, label: item.label, comment: comment, level: val }); } else if (val === 'NC') { catNC++; totalNC++; nonConformes.push({ cat: cat.name, label: item.label, comment: comment }); }
             totalItems++;
-            var statusIcon = val === 'C' ? '<span style="color:var(--green)">✅ Conforme</span>' : val === 'P' ? '<span style="color:#d97706">🟠 Partiel</span>' : val === 'NC' ? '<span style="color:var(--red)">✖ Non conforme</span>' : '<span style="color:var(--gray-500)">— Non évalué</span>';
+            var statusIcon = val === 'C' ? '<span style="color:var(--green)">✅ Conforme</span>' : isPartial(val) ? '<span style="color:' + LEVELS[val].color + '">' + levelText(val) + '</span>' : val === 'NC' ? '<span style="color:var(--red)">✖ Non conforme</span>' : '<span style="color:var(--gray-500)">— Non évalué</span>';
             itemsHtml += '<div class="rpt-item">' + statusIcon + ' <span>' + item.label + '</span>' + (comment ? '<span class="cmt">→ ' + comment + '</span>' : '') + '</div>';
             if (photos.length > 0) { itemsHtml += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px 32px">'; photos.forEach(function(src) { itemsHtml += '<img src="' + src + '" style="width:100px;height:75px;object-fit:cover;border-radius:6px;border:1px solid var(--gray-200)">'; }); itemsHtml += '</div>'; }
         });
@@ -1966,7 +1993,7 @@ function generateReport() {
     nonConformes = nonConformes.concat(tempNCs);
     totalNC += tempNCs.length;
 
-    var evaluated = totalC + totalP * 0.5 + totalNC;
+    var evaluated = totalC + totalPLoss + totalNC;
     var globalPct = evaluated > 0 ? Math.round(totalC / evaluated * 100) : 0;
     var globalCls = globalPct >= 80 ? 'good' : globalPct >= 50 ? 'warn' : 'bad';
     var verdict = globalPct >= 80 ? 'CONFORME' : globalPct >= 50 ? 'À AMÉLIORER' : 'NON CONFORME';
@@ -1974,7 +2001,7 @@ function generateReport() {
 
     // Auto-generate global comment
     var globalComment = generateAutoComment(globalPct, verdict, fmtPts(totalC), totalNC, fmtPts(evaluated), nonConformes, storeName, inspector, dateStr);
-    if (totalP > 0) globalComment += '\n\n' + totalP + ' point' + (totalP > 1 ? 's' : '') + ' partiellement conforme' + (totalP > 1 ? 's' : '') + ' (½ point) : ' + partiels.map(function(p) { return p.label; }).join(', ') + '.';
+    if (totalP > 0) globalComment += '\n\n' + totalP + ' point' + (totalP > 1 ? 's' : '') + ' partiellement conforme' + (totalP > 1 ? 's' : '') + ' : ' + partiels.map(function(p) { return p.label + ' (' + LEVELS[p.level].name.toLowerCase() + ', ' + fmtPts(LEVELS[p.level].pts) + ' pt)'; }).join(', ') + '.';
     document.getElementById('global-comment').value = globalComment;
 
     var html = '<div style="background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden">' +
@@ -1986,13 +2013,13 @@ function generateReport() {
             '<div class="rpt-meta-item"><div class="label">Contrôleur</div><div class="value">' + inspector + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Date</div><div class="value">' + dateStr + (ctrlTime ? ' à ' + ctrlTime : '') + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Conformes</div><div class="value" style="color:var(--green)">' + fmtPts(totalC) + '/' + totalItems + '</div></div>' +
-            '<div class="rpt-meta-item"><div class="label">Partiels (½ point)</div><div class="value" style="color:#d97706">' + totalP + '</div></div>' +
+            '<div class="rpt-meta-item"><div class="label">Partiels (bleu, jaune, orange)</div><div class="value" style="color:#d97706">' + totalP + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Non conformes</div><div class="value" style="color:var(--red)">' + totalNC + '</div></div>' +
         '</div>' +
         '<div class="rpt-score-box"><div class="score-circle ' + globalCls + '">' + globalPct + '%<small>' + fmtPts(totalC) + '/' + fmtPts(evaluated) + '</small></div><div class="rpt-verdict" style="color:var(--' + clr2 + ')">' + verdict + '</div></div>' +
         buildKpiHtml() + catHtml + tempHtml;
     if (globalComment) html += '<div class="rpt-cat"><h4>💬 Commentaire général</h4><p style="font-size:14px;line-height:1.6;white-space:pre-line">' + globalComment + '</p></div>';
-    if (partiels.length > 0) { html += '<div class="rpt-cat"><h4>🟠 Points partiellement conformes (' + partiels.length + ') — ½ point</h4>'; partiels.forEach(function(p) { html += '<div class="rpt-item"><span><strong>' + p.cat + '</strong> — ' + p.label + (p.comment ? '<br><em style="color:var(--gray-500)">→ ' + p.comment + '</em>' : '') + '</span></div>'; }); html += '</div>'; }
+    if (partiels.length > 0) { html += '<div class="rpt-cat"><h4>🟡 Points partiellement conformes (' + partiels.length + ')</h4>'; partiels.forEach(function(p) { html += '<div class="rpt-item"><span><span style="color:' + LEVELS[p.level].color + '">' + levelText(p.level) + '</span> <strong>' + p.cat + '</strong> — ' + p.label + (p.comment ? '<br><em style="color:var(--gray-500)">→ ' + p.comment + '</em>' : '') + '</span></div>'; }); html += '</div>'; }
     if (nonConformes.length > 0) { html += '<div class="rpt-nc-summary"><h4>⚠️ Résumé des Non-Conformités (' + nonConformes.length + ')</h4>'; nonConformes.forEach(function(nc) { html += '<div class="rpt-nc-item"><strong>' + nc.cat + '</strong> — ' + nc.label + (nc.comment ? '<br><em style="color:var(--gray-500)">→ ' + nc.comment + '</em>' : '') + '</div>'; }); html += '</div>'; }
     html += '</div>';
 
@@ -2020,7 +2047,7 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
     var scoreColor = globalPct >= 80 ? '#059669' : globalPct >= 50 ? '#d97706' : '#b30000';
     s += '<div style="background:' + scoreBg + ';border-left:4px solid ' + scoreBorder + ';padding:12px 16px;border-radius:8px;margin:16px 0">';
     s += '<strong style="font-size:16px;color:' + scoreColor + '">Score global : ' + globalPct + '% — ' + verdict + '</strong><br>';
-    s += 'Conformes : <strong style="color:#059669">' + fmtPts(totalC) + '/' + totalItems + '</strong>' + (totalP ? ' | Partiels (½ point) : <strong style="color:#d97706">' + totalP + '</strong>' : '') + ' | Non conformes : <strong style="color:#e60000">' + totalNC + '</strong>';
+    s += 'Conformes : <strong style="color:#059669">' + fmtPts(totalC) + '/' + totalItems + '</strong>' + (totalP ? ' | Partiels : <strong style="color:#d97706">' + totalP + '</strong>' : '') + ' | Non conformes : <strong style="color:#e60000">' + totalNC + '</strong>';
     s += '</div>';
 
     var kpiRows = '';
@@ -2057,7 +2084,7 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
             var cmtDiv = document.getElementById('cmt-' + item.id);
             var comment = cmtDiv ? (cmtDiv.querySelector('textarea').value || '') : '';
             if (val === 'C') { catC++; cItems.push(item.label); }
-            else if (val === 'P') { catC += 0.5; ncItems.push({ label: item.label, comment: comment, corrective: item.corrective || '', partial: true }); }
+            else if (isPartial(val)) { catC += pointValue(val); ncItems.push({ label: item.label, comment: comment, corrective: item.corrective || '', partial: val }); }
             else if (val === 'NC') { catNC++; ncItems.push({ label: item.label, comment: comment, corrective: item.corrective || '' }); }
         });
 
@@ -2083,7 +2110,7 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
             }
             s += '<ul style="margin:6px 0 12px 20px;padding:0">';
             ncItems.forEach(function(nc) {
-                s += '<li style="margin-bottom:6px;color:' + (nc.partial ? '#b45309' : '#b30000') + '"><strong>' + nc.label + '</strong>' + (nc.partial ? ' <span style="font-weight:600">(partiellement conforme — ½ point)</span>' : '');
+                s += '<li style="margin-bottom:6px;color:' + (nc.partial ? LEVELS[nc.partial].color : '#b30000') + '"><strong>' + nc.label + '</strong>' + (nc.partial ? ' <span style="font-weight:600">(' + levelText(nc.partial) + ')</span>' : '');
                 if (nc.comment) s += '<br><span style="color:#374151;font-style:italic">→ ' + nc.comment + '</span>';
                 s += '</li>';
             });
