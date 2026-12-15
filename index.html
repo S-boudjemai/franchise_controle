@@ -555,6 +555,20 @@
             .category .check-item .comment-btn { padding: 8px 12px; }
         }
         @media print { .rpt-item, .rpt-nc-item { font-size: 13px !important; } }
+        /* Note finale A / B / C / D et point bleu */
+        .header { flex-wrap: wrap; row-gap: 8px; }
+        .header-grade { flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .header-grade .lbl { font-size: 13px; font-weight: 600; opacity: .8; margin-right: 4px; }
+        .grade-btn { width: 48px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
+        .grade-btn.active { border-color: #fff; }
+        .grade-btn.g-A.active, .final-grade.g-A b { background: #059669; }
+        .grade-btn.g-B.active, .final-grade.g-B b { background: #2563eb; }
+        .grade-btn.g-C.active, .final-grade.g-C b { background: #c2410c; }
+        .grade-btn.g-D.active, .final-grade.g-D b { background: #b91c1c; }
+        .final-grade { margin-top: 10px; font-size: 16px; font-weight: 700; }
+        .final-grade b { display: inline-block; min-width: 40px; padding: 4px 12px; margin-left: 6px; border-radius: 8px; color: #fff; font-size: 22px; text-align: center; }
+        .better-hint { display: none; font-size: 12px; font-weight: 600; color: #2563eb; margin-top: 3px; }
+        .check-item:has(input[value="B"]:checked) .better-hint { display: block; }
         /* 5 niveaux de notation : boutons plus compacts sur téléphone */
     @media (max-width: 480px) {
         .category .check-item { gap: 5px; }
@@ -600,6 +614,13 @@
     <div class="header-right">
         <button class="settings-gear" onclick="openSettings()" title="Réglages" id="btn-settings">⚙️</button>
         <button class="settings-gear" onclick="logoutUser()" title="Verrouiller" style="font-size:13px;padding:6px 10px;">🔒 Verrouiller</button>
+    </div>
+    <div class="header-grade" role="group" aria-label="Note finale">
+        <span class="lbl">Note finale</span>
+        <button type="button" class="grade-btn g-A" data-grade="A" aria-pressed="false" onclick="setFinalGrade('A')">A</button>
+        <button type="button" class="grade-btn g-B" data-grade="B" aria-pressed="false" onclick="setFinalGrade('B')">B</button>
+        <button type="button" class="grade-btn g-C" data-grade="C" aria-pressed="false" onclick="setFinalGrade('C')">C</button>
+        <button type="button" class="grade-btn g-D" data-grade="D" aria-pressed="false" onclick="setFinalGrade('D')">D</button>
     </div>
 </div>
 <div class="container">
@@ -673,7 +694,7 @@
     <div class="category" data-cat="hygiene">
         <div class="category-header" onclick="togCat(this)">
             <h3><span class="cat-icon">🧹</span> Hygiène et propreté<span class="coef-badge" title="Ces points comptent double dans le score global">×2</span></h3>
-            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 34</span><span class="chevron">▼</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 38</span><span class="chevron">▼</span></div>
         </div>
         <div class="category-body">
             <div class="check-list" id="list-hygiene"></div>
@@ -695,7 +716,7 @@
     <div class="category" data-cat="tacos">
         <div class="category-header" onclick="togCat(this)">
             <h3><span class="cat-icon">🌯</span> Coin tacos</h3>
-            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 16</span><span class="chevron">▼</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 17</span><span class="chevron">▼</span></div>
         </div>
         <div class="category-body">
             <div class="check-list" id="list-tacos"></div>
@@ -772,7 +793,7 @@
     <div class="category" data-cat="securite">
         <div class="category-header" onclick="togCat(this)">
             <h3><span class="cat-icon">⚠️</span> Sécurité<span class="coef-badge" title="Ces points comptent 1,5 fois dans le score global">×1,5</span></h3>
-            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 33</span><span class="chevron">▼</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 35</span><span class="chevron">▼</span></div>
         </div>
         <div class="category-body">
             <div class="check-list" id="list-securite"></div>
@@ -1008,7 +1029,10 @@ var DATA = {
             { id:"hg31", label:"Aucun balai posé au sol", corrective:"Ne laisser aucun balai, raclette ou serpillière au sol : tout le matériel de nettoyage est rangé sur le porte-balais après utilisation.", reasons:[{"label": "Balai au sol", "comment": "Balai ou raclette posé au sol constaté. Ranger immédiatement sur le porte-balais."}, {"label": "Serpillière / seau traînant", "comment": "Serpillière ou seau laissé au sol constaté. Rincer, ranger et laisser sécher."}, {"label": "Matériel en zone de production", "comment": "Matériel de nettoyage au sol dans une zone de production constaté. Ranger immédiatement et rappeler la règle à l'équipe."}] },
             { id:"hg33", label:"Cuve à huile usagée propre", corrective:"Nettoyer et désinfecter immédiatement : cuve à huile usagée (cuve, couvercle et abords). Inscrire ce poste au plan de nettoyage et vérifier son application à chaque service.", reasons:[{"label": "Sale / encrassé", "comment": "Saleté ou encrassement constaté : cuve à huile usagée (cuve, couvercle et abords). Nettoyer et désinfecter immédiatement, puis inscrire ce poste au plan de nettoyage."}, {"label": "Graisse ou résidus", "comment": "Graisse ou résidus alimentaires constatés : cuve à huile usagée (cuve, couvercle et abords). Dégraisser et nettoyer en profondeur avant le prochain service."}, {"label": "Sale ET entretien non suivi", "comment": "Saleté constatée et entretien non suivi : cuve à huile usagée (cuve, couvercle et abords). Nettoyage en profondeur immédiat et rappel du plan de nettoyage à l'équipe."}] },
             { id:"hg34", label:"Cuve à huile usagée utilisée", corrective:"Vider toutes les huiles de friture usagées dans la cuve prévue à cet effet. Ne jamais jeter l'huile à l'évier, dans les canalisations ou à la poubelle, et faire collecter la cuve par le prestataire.", reasons:[{"label": "Huile jetée ailleurs", "comment": "Huile usagée jetée ailleurs que dans la cuve (évier, poubelle, bidons). Rappeler la règle à l'équipe et utiliser la cuve à chaque vidange."}, {"label": "Cuve pleine non collectée", "comment": "Cuve à huile usagée pleine constatée. Demander la collecte au prestataire sous 48h."}, {"label": "Cuve absente", "comment": "Aucune cuve à huile usagée dans l'établissement. En installer une et mettre en place un contrat de collecte."}] },
-            { id:"hg35", label:"Respect du circuit de stockage des produits alimentaires", corrective:"Faire respecter le circuit de stockage : réception, déconditionnement, stockage au sec, au froid positif ou négatif selon le produit, rotation FIFO (premier entré, premier sorti), denrées jamais posées au sol et séparées des produits d'entretien.", reasons:[{"label": "Produits mal rangés", "comment": "Produits alimentaires stockés au mauvais endroit (sec / froid positif / froid négatif) constatés. Les replacer immédiatement et rappeler le circuit de stockage à l'équipe."}, {"label": "FIFO non respecté", "comment": "Rotation des stocks non respectée : produits récents placés devant les plus anciens. Réorganiser selon la règle premier entré, premier sorti."}, {"label": "Denrées au sol / cartons", "comment": "Denrées posées au sol ou cartons extérieurs non retirés en zone de stockage. Déconditionner et ranger immédiatement sur étagère."}] }
+            { id:"hg35", label:"Respect du circuit de stockage des produits alimentaires", corrective:"Faire respecter le circuit de stockage : réception, déconditionnement, stockage au sec, au froid positif ou négatif selon le produit, rotation FIFO (premier entré, premier sorti), denrées jamais posées au sol et séparées des produits d'entretien.", reasons:[{"label": "Produits mal rangés", "comment": "Produits alimentaires stockés au mauvais endroit (sec / froid positif / froid négatif) constatés. Les replacer immédiatement et rappeler le circuit de stockage à l'équipe."}, {"label": "FIFO non respecté", "comment": "Rotation des stocks non respectée : produits récents placés devant les plus anciens. Réorganiser selon la règle premier entré, premier sorti."}, {"label": "Denrées au sol / cartons", "comment": "Denrées posées au sol ou cartons extérieurs non retirés en zone de stockage. Déconditionner et ranger immédiatement sur étagère."}] },
+            { id:"hg36", label:"Casiers propres et fermés", corrective:"Nettoyer et désinfecter les casiers, puis les maintenir fermés en permanence. Inscrire ce poste au plan de nettoyage.", reasons:[{"label": "Casiers sales", "comment": "Casiers sales constatés. Les nettoyer et les désinfecter immédiatement."}, {"label": "Casiers ouverts", "comment": "Casiers laissés ouverts constatés. Les fermer et rappeler la consigne à l'équipe."}, {"label": "Ne ferment plus", "comment": "Casiers qui ne ferment plus constatés (porte ou serrure abîmée). Réparer ou remplacer sous 7 jours."}] },
+            { id:"hg37", label:"Casiers : aucun habit au sol ou mal rangé", corrective:"Ramasser et ranger immédiatement tous les habits et effets personnels dans les casiers. Rien ne doit rester au sol ou sur les casiers.", reasons:[{"label": "Habits au sol", "comment": "Habits posés au sol constatés. Les ranger immédiatement dans les casiers."}, {"label": "Habits mal rangés", "comment": "Habits mal rangés constatés. Ranger chaque tenue dans le casier de l'employé."}, {"label": "Affaires hors casier", "comment": "Effets personnels laissés en dehors des casiers constatés. Les ranger immédiatement et rappeler la consigne à l'équipe."}] },
+            { id:"hg38", label:"Aucun élément en bois ou en carton en cuisine", corrective:"Retirer immédiatement de la cuisine tous les éléments en bois ou en carton et les remplacer par du matériel lisse et lavable (plastique alimentaire, inox).", reasons:[{"label": "Élément en bois", "comment": "Élément en bois constaté en cuisine. Le retirer et le remplacer par un équivalent en plastique alimentaire ou en inox."}, {"label": "Cartons en cuisine", "comment": "Cartons constatés en cuisine. Déconditionner les produits et évacuer les cartons immédiatement."}, {"label": "Bois et carton", "comment": "Éléments en bois et en carton constatés en cuisine. Les retirer immédiatement et rappeler la règle à l'équipe."}] }
         ]
     },
     tablette: {
@@ -1041,7 +1065,8 @@ var DATA = {
             { id:"ta13", label:"Friteuse propre", detail:"État des huiles vérifié", corrective:"Nettoyer et désinfecter immédiatement : friteuse. Inscrire ce poste au plan de nettoyage et vérifier son application à chaque service.", reasons:[{"label": "Sale / encrassé", "comment": "Saleté ou encrassement constaté : friteuse. Nettoyer et désinfecter immédiatement, puis inscrire ce poste au plan de nettoyage."}, {"label": "Graisse ou résidus", "comment": "Graisse ou résidus alimentaires constatés : friteuse. Dégraisser et nettoyer en profondeur avant le prochain service."}, {"label": "Sale ET entretien non suivi", "comment": "Saleté constatée et entretien non suivi : friteuse. Nettoyage en profondeur immédiat et rappel du plan de nettoyage à l'équipe."}] },
             { id:"ta14", label:"Friteuse fonctionnelle", corrective:"Faire vérifier ou réparer par un technicien sous 48h : friteuse. Signaler la panne au responsable et prévoir une solution de remplacement.", reasons:[{"label": "En panne", "comment": "Panne constatée : friteuse. Faire intervenir un technicien sous 48h et prévoir une solution de remplacement."}, {"label": "Fonctionnement défaillant", "comment": "Fonctionnement défaillant constaté : friteuse (réglage, température, pièce usée). Faire vérifier et régler par un technicien."}, {"label": "Panne non signalée", "comment": "Panne constatée et non signalée au responsable : friteuse. Signaler immédiatement et planifier la réparation sous 48h."}] },
             { id:"ta15", label:"Chauffe-frites propre", corrective:"Nettoyer et désinfecter immédiatement : chauffe-frites. Inscrire ce poste au plan de nettoyage et vérifier son application à chaque service.", reasons:[{"label": "Sale / encrassé", "comment": "Saleté ou encrassement constaté : chauffe-frites. Nettoyer et désinfecter immédiatement, puis inscrire ce poste au plan de nettoyage."}, {"label": "Graisse ou résidus", "comment": "Graisse ou résidus alimentaires constatés : chauffe-frites. Dégraisser et nettoyer en profondeur avant le prochain service."}, {"label": "Sale ET entretien non suivi", "comment": "Saleté constatée et entretien non suivi : chauffe-frites. Nettoyage en profondeur immédiat et rappel du plan de nettoyage à l'équipe."}] },
-            { id:"ta16", label:"Chauffe-frites fonctionnel", corrective:"Faire vérifier ou réparer par un technicien sous 48h : chauffe-frites. Signaler la panne au responsable et prévoir une solution de remplacement.", reasons:[{"label": "En panne", "comment": "Panne constatée : chauffe-frites. Faire intervenir un technicien sous 48h et prévoir une solution de remplacement."}, {"label": "Fonctionnement défaillant", "comment": "Fonctionnement défaillant constaté : chauffe-frites (réglage, température, pièce usée). Faire vérifier et régler par un technicien."}, {"label": "Panne non signalée", "comment": "Panne constatée et non signalée au responsable : chauffe-frites. Signaler immédiatement et planifier la réparation sous 48h."}] }
+            { id:"ta16", label:"Chauffe-frites fonctionnel", corrective:"Faire vérifier ou réparer par un technicien sous 48h : chauffe-frites. Signaler la panne au responsable et prévoir une solution de remplacement.", reasons:[{"label": "En panne", "comment": "Panne constatée : chauffe-frites. Faire intervenir un technicien sous 48h et prévoir une solution de remplacement."}, {"label": "Fonctionnement défaillant", "comment": "Fonctionnement défaillant constaté : chauffe-frites (réglage, température, pièce usée). Faire vérifier et régler par un technicien."}, {"label": "Panne non signalée", "comment": "Panne constatée et non signalée au responsable : chauffe-frites. Signaler immédiatement et planifier la réparation sous 48h."}] },
+            { id:"ta17", label:"Ustensiles en plastique utilisés", corrective:"Utiliser uniquement des ustensiles en plastique alimentaire, propres et en bon état, au coin tacos. Retirer les ustensiles non adaptés.", reasons:[{"label": "Ustensiles non adaptés", "comment": "Ustensiles autres qu'en plastique utilisés au coin tacos. Les remplacer par des ustensiles en plastique alimentaire."}, {"label": "Ustensiles manquants", "comment": "Ustensiles en plastique manquants au coin tacos. En commander et les mettre à disposition."}, {"label": "Ustensiles abîmés", "comment": "Ustensiles en plastique abîmés constatés (fondus, fissurés, usés). Les jeter et les remplacer immédiatement."}] }
         ]
     },
     pizzas: {
@@ -1131,6 +1156,8 @@ var DATA = {
             { id:"sg8", sector:"generale", label:"Étiquettes d’entretien des hottes affichées sur les équipements concernés", corrective:"Faire réaliser l'entretien des hottes par une entreprise agréée et afficher l'étiquette d'entretien (moins d'un an) sur les hottes concernées.", reasons:[{"label": "Étiquette absente", "comment": "Étiquette d'entretien des hottes absente constatée. Demander l'étiquette à l'entreprise d'entretien."}, {"label": "Entretien de plus d'un an", "comment": "Étiquette d'entretien des hottes de plus d'un an constatée. Planifier l'entretien sous 15 jours."}, {"label": "Étiquette illisible", "comment": "Étiquette d'entretien illisible constatée. Faire remplacer."}] },
             { id:"sg9", sector:"generale", label:"Bouton d'arrêt d'urgence accessible, signalé et fonctionnel", corrective:"Dégager l'accès aux boutons d'arrêt d'urgence (coupure électricité et gaz), les signaler par un panneau visible et faire vérifier leur fonctionnement. Montrer leur emplacement à toute l'équipe.", reasons:[{"label": "Bouton inaccessible", "comment": "Bouton d'arrêt d'urgence encombré ou inaccessible constaté. Dégager immédiatement l'accès."}, {"label": "Bouton non signalé", "comment": "Bouton d'arrêt d'urgence sans signalisation constaté. Poser un panneau visible sous 48h."}, {"label": "Bouton absent / HS", "comment": "Bouton d'arrêt d'urgence absent ou hors service constaté. Faire intervenir un électricien sous 48h."}] },
             { id:"sg10", sector:"generale", label:"Casiers employés conformes aux normes", corrective:"Mettre à disposition un casier par employé, fermant à clé, propre et en bon état, avec séparation des tenues de ville et de travail, installé dans un vestiaire hors des zones de production et de stockage alimentaire.", reasons:[{"label": "Casiers insuffisants", "comment": "Nombre de casiers insuffisant constaté : chaque employé doit avoir son casier. Compléter sous 15 jours."}, {"label": "Casiers sales / abîmés", "comment": "Casiers employés sales ou abîmés constatés. Nettoyer, réparer ou remplacer sous 7 jours."}, {"label": "Mauvais emplacement", "comment": "Casiers installés en zone de production ou de stockage alimentaire constatés. Les déplacer dans un vestiaire dédié."}] },
+            { id:"sg11", sector:"generale", label:"Mallette à outils disponible", corrective:"Mettre à disposition une mallette à outils complète, rangée hors des zones de production et accessible à l'équipe.", reasons:[{"label": "Mallette absente", "comment": "Aucune mallette à outils constatée dans l'établissement. En fournir une sous 7 jours."}, {"label": "Mallette incomplète", "comment": "Mallette à outils incomplète constatée. Compléter les outils manquants."}, {"label": "Non accessible", "comment": "Mallette à outils introuvable ou non accessible à l'équipe. Définir un emplacement fixe et connu de tous."}] },
+            { id:"sg12", sector:"generale", label:"Outils utilisés en cuisine aux normes", corrective:"Retirer immédiatement les outils non conformes et les remplacer par du matériel aux normes, adapté au contact alimentaire et en bon état.", reasons:[{"label": "Outils non conformes", "comment": "Outils non conformes utilisés en cuisine constatés. Les retirer et les remplacer par du matériel aux normes."}, {"label": "Outils abîmés", "comment": "Outils abîmés ou dangereux constatés en cuisine. Les retirer immédiatement et les remplacer."}, {"label": "Outils non alimentaires", "comment": "Outils non adaptés au contact alimentaire constatés en cuisine. Les retirer immédiatement."}] },
             { id:"ci1", sector:"circulation", label:"Allées de circulation et accès aux issues de secours dégagés", corrective:"Libérer immédiatement les allées et l'accès aux issues de secours. Aucun stockage, même temporaire, n'est autorisé dans ces zones.", reasons:[{"label": "Allée encombrée", "comment": "Allée de circulation encombrée constatée. Libérer immédiatement."}, {"label": "Issue de secours obstruée", "comment": "Accès à une issue de secours obstrué constaté. Dégager immédiatement (danger grave)."}, {"label": "Stockage temporaire dans le passage", "comment": "Stockage temporaire dans un passage constaté. Ranger au dépôt immédiatement."}] },
             { id:"ci2", sector:"circulation", label:"Stockage stable et sécurisé", corrective:"Réorganiser le stockage pour éviter tout risque de chute : piles stables, étagères fixées, aucun produit en équilibre.", reasons:[{"label": "Piles instables", "comment": "Piles de produits instables constatées. Réorganiser immédiatement."}, {"label": "Étagère non fixée", "comment": "Étagère non fixée ou bancale constatée. Fixer au mur sous 7 jours."}, {"label": "Produits en équilibre", "comment": "Produits stockés en équilibre en hauteur constatés. Redescendre immédiatement."}] },
             { id:"ci3", sector:"circulation", label:"Charges lourdes placées dans les parties basses", corrective:"Placer les charges lourdes (sacs de farine, bidons d'huile, packs) dans les parties basses des étagères.", reasons:[{"label": "Charges lourdes en hauteur", "comment": "Charges lourdes stockées en hauteur constatées. Redescendre immédiatement."}, {"label": "Étagère surchargée", "comment": "Étagère surchargée constatée. Répartir les charges."}, {"label": "Plusieurs zones non conformes", "comment": "Plusieurs zones avec charges lourdes en hauteur constatées. Réorganisation complète sous 48h."}] },
@@ -1256,13 +1283,15 @@ var KPI_GROUPS = [
 // Notation : vert = 1 point, bleu = 0,75, jaune = 0,5, orange = 0,25, rouge = 0
 var LEVELS = {
     C:  { pts: 1,    name: 'Vert',   color: '#059669', emoji: '🟢' },
-    B:  { pts: 0.75, name: 'Bleu',   color: '#2563eb', emoji: '🔵' },
+    B:  { pts: 0.75, name: 'Bleu – peut mieux faire', color: '#2563eb', emoji: '🔵' },
     J:  { pts: 0.5,  name: 'Jaune',  color: '#ca8a04', emoji: '🟡' },
     O:  { pts: 0.25, name: 'Orange', color: '#ea580c', emoji: '🟠' },
     NC: { pts: 0,    name: 'Rouge',  color: '#e60000', emoji: '🔴' }
 };
 var PARTIAL_LEVELS = ['B', 'J', 'O'];
 function pointValue(v) { return LEVELS[v] ? LEVELS[v].pts : 0; }
+// Bleu = « peut mieux faire » : commentaire facultatif, pas d'action corrective exigée.
+function needsComment(v) { return v === 'NC' || v === 'J' || v === 'O'; }
 function isPartial(v) { return PARTIAL_LEVELS.indexOf(v) !== -1; }
 function levelText(v) { var l = LEVELS[v]; return l ? l.emoji + ' ' + l.name + ' (' + fmtPts(l.pts) + ' pt)' : ''; }
 function partialRadios(id) {
@@ -1464,10 +1493,10 @@ function buildCheckItems() {
             }
             list.innerHTML +=
                 '<div class="check-item" id="row-' + item.id + '">' +
-                    '<div class="item-label">' + item.label + (item.detail ? '<span class="sub-detail">' + item.detail + '</span>' : '') + '</div>' +
+                    '<div class="item-label">' + item.label + (item.detail ? '<span class="sub-detail">' + item.detail + '</span>' : '') + '<span class="better-hint">🔵 Peut mieux faire</span></div>' +
                     (item.optional && !(item.sector && SECTORS[item.sector] && SECTORS[item.sector].optional) ? '<label class="item-toggle" title="D\u00e9sactivez si l\u2019\u00e9tablissement n\u2019en dispose pas">' + '<input type="checkbox" id="item-toggle-' + item.id + '" checked onchange="toggleItem(\'' + item.id + '\', this.checked)">' + '<span class="switch"></span><span class="switch-label">Pr\u00e9sent</span></label>' : '') +
                     '<div class="radio-group">' +
-                        '<label class="radio-btn conforme" title="Conforme (1 point)"><input type="radio" name="' + item.id + '" value="C" onchange="updateScores(); handleRadioChange(\'' + item.id + '\')"> ✅</label>' +
+                        '<label class="radio-btn conforme" title="Tout est nickel (1 point)"><input type="radio" name="' + item.id + '" value="C" onchange="updateScores(); handleRadioChange(\'' + item.id + '\')"> ✅</label>' +
                         partialRadios(item.id) +
                         '<label class="radio-btn non-conforme"><input type="radio" name="' + item.id + '" value="NC" onchange="updateScores(); handleRadioChange(\'' + item.id + '\')"> <span style="color:#e60000">✖</span></label>' +
                     '</div>' +
@@ -1720,8 +1749,8 @@ function addItem(catKey) {
     customCounter++; var id = 'custom_' + catKey + '_' + customCounter;
     DATA[catKey].items.push({ id: id, label: label });
     document.getElementById('list-' + catKey).insertAdjacentHTML('beforeend',
-        '<div class="check-item" id="row-' + id + '"><div class="item-label">' + label + '</div>' +
-        '<div class="radio-group"><label class="radio-btn conforme" title="Conforme (1 point)"><input type="radio" name="' + id + '" value="C" onchange="updateScores(); handleRadioChange(\'' + id + '\')"> ✅</label>' +
+        '<div class="check-item" id="row-' + id + '"><div class="item-label">' + label + '<span class="better-hint">🔵 Peut mieux faire</span></div>' +
+        '<div class="radio-group"><label class="radio-btn conforme" title="Tout est nickel (1 point)"><input type="radio" name="' + id + '" value="C" onchange="updateScores(); handleRadioChange(\'' + id + '\')"> ✅</label>' +
         partialRadios(id) +
         '<label class="radio-btn non-conforme"><input type="radio" name="' + id + '" value="NC" onchange="updateScores(); handleRadioChange(\'' + id + '\')"> <span style="color:#e60000">✖</span></label></div>' +
         '<button class="comment-btn" onclick="togComment(\'cmt-' + id + '\')" title="Commentaire">💬</button>' +
@@ -1803,14 +1832,14 @@ function handleRadioChange(itemId) {
     var cmtDiv = document.getElementById('cmt-' + itemId);
     var reasonsDiv = document.getElementById('nc-reasons-' + itemId);
     if (!cmtDiv) return;
-    if (sel && (sel.value === 'NC' || isPartial(sel.value))) {
+    if (sel && needsComment(sel.value)) {
         cmtDiv.classList.add('open'); cmtDiv.classList.add('required');
         if (reasonsDiv) {
             reasonsDiv.style.display = 'block';
             populateReasons(itemId);
         }
     } else {
-        cmtDiv.classList.remove('required');
+        cmtDiv.classList.remove('required', 'open');
         if (reasonsDiv) {
             reasonsDiv.style.display = 'none';
             reasonsDiv.querySelectorAll('.nc-btn').forEach(function(b) { b.classList.remove('active'); });
@@ -2001,6 +2030,21 @@ function generateAutoComment(pct, verdict, totalC, totalNC, evaluated, nonConfor
     return txt;
 }
 
+// Note finale (A, B, C ou D) choisie par le contrôleur en haut de page.
+// Elle est indépendante du score et se met à jour dans le rapport et le mail déjà générés.
+var FINAL_GRADE = '';
+function setFinalGrade(g) { FINAL_GRADE = (FINAL_GRADE === g) ? '' : g; renderFinalGrade(); }
+function renderFinalGrade() {
+    document.querySelectorAll('.grade-btn').forEach(function(b) {
+        var on = b.getAttribute('data-grade') === FINAL_GRADE;
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var r = document.getElementById('rpt-final-grade');
+    if (r) { r.className = 'final-grade' + (FINAL_GRADE ? ' g-' + FINAL_GRADE : ''); r.innerHTML = FINAL_GRADE ? 'Note finale : <b>' + FINAL_GRADE + '</b>' : ''; }
+    var m = document.getElementById('mail-final-grade');
+    if (m) m.innerHTML = FINAL_GRADE ? '<strong style="font-size:16px">Note finale : ' + FINAL_GRADE + '</strong><br>' : '';
+}
+
 function generateReport() {
     var storeNameVal = document.getElementById('store-name').value.trim();
     var inspectorVal = document.getElementById('inspector').value.trim();
@@ -2034,7 +2078,7 @@ function generateReport() {
     var missingComments = [];
     activeCatKeys().forEach(function(catKey) { activeItems(catKey).forEach(function(item) {
         var nc = document.querySelector('input[name="' + item.id + '"]:checked');
-        if (nc && (nc.value === 'NC' || isPartial(nc.value))) { var cd = document.getElementById('cmt-' + item.id); var ta = cd ? cd.querySelector('textarea') : null;
+        if (nc && needsComment(nc.value)) { var cd = document.getElementById('cmt-' + item.id); var ta = cd ? cd.querySelector('textarea') : null;
             if (!ta || !ta.value.trim()) missingComments.push(item.label); }
     }); });
     if (missingComments.length > 0) {
@@ -2067,7 +2111,7 @@ function generateReport() {
     var ctrlTime = document.getElementById('ctrl-time').value || '';
     var dateStr = ctrlDate ? new Date(ctrlDate + 'T00:00:00').toLocaleDateString('fr-FR', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) : new Date().toLocaleDateString('fr-FR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
 
-    var totalC = 0, totalNC = 0, totalNCLoss = 0, totalP = 0, totalPLoss = 0, totalItems = 0, nonConformes = [], partiels = [];
+    var totalC = 0, totalNC = 0, totalNCLoss = 0, totalP = 0, totalB = 0, totalPLoss = 0, totalItems = 0, nonConformes = [], partiels = [], mieux = [];
     var catHtml = '';
     activeCatKeys().forEach(function(catKey) {
         var cat = DATA[catKey]; var catC = 0, catNC = 0, catTotal = activeItems(catKey).length; var itemsHtml = ''; var w = catCoef(catKey);
@@ -2077,7 +2121,7 @@ function generateReport() {
             var cmtDiv = document.getElementById('cmt-' + item.id);
             var comment = cmtDiv ? (cmtDiv.querySelector('textarea').value || '') : '';
             var photos = photoStore[item.id] || [];
-            if (val === 'C') { catC++; totalC += w; } else if (isPartial(val)) { var pv = pointValue(val); catC += pv; totalC += w * pv; totalP++; totalPLoss += w * (1 - pv); partiels.push({ cat: cat.name, label: item.label, comment: comment, level: val }); } else if (val === 'NC') { catNC++; totalNC++; totalNCLoss += w; nonConformes.push({ cat: cat.name, label: item.label, comment: comment }); }
+            if (val === 'C') { catC++; totalC += w; } else if (isPartial(val)) { var pv = pointValue(val); catC += pv; totalC += w * pv; if (val === 'B') totalB++; else totalP++; totalPLoss += w * (1 - pv); (val === 'B' ? mieux : partiels).push({ cat: cat.name, label: item.label, comment: comment, level: val }); } else if (val === 'NC') { catNC++; totalNC++; totalNCLoss += w; nonConformes.push({ cat: cat.name, label: item.label, comment: comment }); }
             totalItems += w;
             var statusIcon = val === 'C' ? '<span style="color:var(--green)">✅ Conforme</span>' : isPartial(val) ? '<span style="color:' + LEVELS[val].color + '">' + levelText(val) + '</span>' : val === 'NC' ? '<span style="color:var(--red)">✖ Non conforme</span>' : '<span style="color:var(--gray-500)">— Non évalué</span>';
             itemsHtml += '<div class="rpt-item">' + statusIcon + ' <span>' + item.label + '</span>' + (comment ? '<span class="cmt">→ ' + comment + '</span>' : '') + '</div>';
@@ -2138,6 +2182,7 @@ function generateReport() {
     // Auto-generate global comment
     var globalComment = generateAutoComment(globalPct, verdict, fmtPts(totalC), totalNC, fmtPts(evaluated), nonConformes, storeName, inspector, dateStr);
     if (totalP > 0) globalComment += '\n\n' + totalP + ' point' + (totalP > 1 ? 's' : '') + ' partiellement conforme' + (totalP > 1 ? 's' : '') + ' : ' + partiels.map(function(p) { return p.label + ' (' + LEVELS[p.level].name.toLowerCase() + ', ' + fmtPts(LEVELS[p.level].pts) + ' pt)'; }).join(', ') + '.';
+    if (totalB > 0) globalComment += '\n\nPeut mieux faire (' + totalB + ' point' + (totalB > 1 ? 's' : '') + ') : ' + mieux.map(function(p) { return p.label; }).join(', ') + '.';
     document.getElementById('global-comment').value = globalComment;
 
     var html = '<div style="background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden">' +
@@ -2149,25 +2194,28 @@ function generateReport() {
             '<div class="rpt-meta-item"><div class="label">Contrôleur</div><div class="value">' + inspector + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Date</div><div class="value">' + dateStr + (ctrlTime ? ' à ' + ctrlTime : '') + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Points obtenus (avec coef.)</div><div class="value" style="color:var(--green)">' + fmtPts(totalC) + '/' + totalItems + '</div></div>' +
-            '<div class="rpt-meta-item"><div class="label">Partiels (bleu, jaune, orange)</div><div class="value" style="color:#d97706">' + totalP + '</div></div>' +
+            '<div class="rpt-meta-item"><div class="label">Peut mieux faire (bleu)</div><div class="value" style="color:#2563eb">' + totalB + '</div></div>' +
+            '<div class="rpt-meta-item"><div class="label">Partiels (jaune, orange)</div><div class="value" style="color:#d97706">' + totalP + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Non conformes</div><div class="value" style="color:var(--red)">' + totalNC + '</div></div>' +
         '</div>' +
-        '<div class="rpt-score-box"><div class="score-circle ' + globalCls + '">' + globalPct + '%<small>' + fmtPts(totalC) + '/' + fmtPts(evaluated) + '</small></div><div class="rpt-verdict" style="color:var(--' + clr2 + ')">' + verdict + '</div></div>' +
+        '<div class="rpt-score-box"><div class="score-circle ' + globalCls + '">' + globalPct + '%<small>' + fmtPts(totalC) + '/' + fmtPts(evaluated) + '</small></div><div class="rpt-verdict" style="color:var(--' + clr2 + ')">' + verdict + '</div><div id="rpt-final-grade"></div></div>' +
         (coefNote() ? '<div class="rpt-cat"><h4>⚖️ Coefficients</h4><div class="rpt-item"><span>' + coefNote() + '</span></div></div>' : '') +
         buildKpiHtml() + catHtml + tempHtml;
     if (globalComment) html += '<div class="rpt-cat"><h4>💬 Commentaire général</h4><p style="font-size:14px;line-height:1.6;white-space:pre-line">' + globalComment + '</p></div>';
+    if (mieux.length > 0) { html += '<div class="rpt-cat"><h4>🔵 Peut mieux faire (' + mieux.length + ')</h4>'; mieux.forEach(function(p) { html += '<div class="rpt-item"><span><strong>' + p.cat + '</strong> — ' + p.label + (p.comment ? '<br><em style="color:var(--gray-500)">→ ' + p.comment + '</em>' : '') + '</span></div>'; }); html += '</div>'; }
     if (partiels.length > 0) { html += '<div class="rpt-cat"><h4>🟡 Points partiellement conformes (' + partiels.length + ')</h4>'; partiels.forEach(function(p) { html += '<div class="rpt-item"><span><span style="color:' + LEVELS[p.level].color + '">' + levelText(p.level) + '</span> <strong>' + p.cat + '</strong> — ' + p.label + (p.comment ? '<br><em style="color:var(--gray-500)">→ ' + p.comment + '</em>' : '') + '</span></div>'; }); html += '</div>'; }
     if (nonConformes.length > 0) { html += '<div class="rpt-nc-summary"><h4>⚠️ Résumé des Non-Conformités (' + nonConformes.length + ')</h4>'; nonConformes.forEach(function(nc) { html += '<div class="rpt-nc-item"><strong>' + nc.cat + '</strong> — ' + nc.label + (nc.comment ? '<br><em style="color:var(--gray-500)">→ ' + nc.comment + '</em>' : '') + '</div>'; }); html += '</div>'; }
     html += '</div>';
 
     document.getElementById('report-content').innerHTML = html;
     document.getElementById('report-wrap').classList.add('visible');
-    try { generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateStr, ctrlTime, globalPct, verdict, totalC, totalNC, totalItems, nonConformes, globalComment, totalP); } catch(e) { console.error(e); }
+    try { generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateStr, ctrlTime, globalPct, verdict, totalC, totalNC, totalItems, nonConformes, globalComment, totalP, totalB); } catch(e) { console.error(e); }
+    renderFinalGrade();
 
     document.getElementById('report-wrap').scrollIntoView({ behavior: 'smooth' });
 }
 
-function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateStr, ctrlTime, globalPct, verdict, totalC, totalNC, totalItems, nonConformes, globalComment, totalP) {
+function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateStr, ctrlTime, globalPct, verdict, totalC, totalNC, totalItems, nonConformes, globalComment, totalP, totalB) {
     document.getElementById('mail-subject').textContent = 'Rapport de contrôle franchise PIZZ\'ALIF — ' + storeName + ' — ' + dateStr;
 
     var html = '';
@@ -2183,8 +2231,8 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
     var scoreBorder = globalPct >= 80 ? '#059669' : globalPct >= 50 ? '#d97706' : '#e60000';
     var scoreColor = globalPct >= 80 ? '#059669' : globalPct >= 50 ? '#d97706' : '#b30000';
     s += '<div style="background:' + scoreBg + ';border-left:4px solid ' + scoreBorder + ';padding:12px 16px;border-radius:8px;margin:16px 0">';
-    s += '<strong style="font-size:16px;color:' + scoreColor + '">Score global : ' + globalPct + '% — ' + verdict + '</strong><br>';
-    s += 'Points obtenus : <strong style="color:#059669">' + fmtPts(totalC) + '/' + fmtPts(totalItems) + '</strong>' + (totalP ? ' | Partiels : <strong style="color:#d97706">' + totalP + '</strong>' : '') + ' | Non conformes : <strong style="color:#e60000">' + totalNC + '</strong>';
+    s += '<strong style="font-size:16px;color:' + scoreColor + '">Score global : ' + globalPct + '% — ' + verdict + '</strong><br><span id="mail-final-grade"></span>';
+    s += 'Points obtenus : <strong style="color:#059669">' + fmtPts(totalC) + '/' + fmtPts(totalItems) + '</strong>' + (totalB ? ' | Peut mieux faire : <strong style="color:#2563eb">' + totalB + '</strong>' : '') + (totalP ? ' | Partiels : <strong style="color:#d97706">' + totalP + '</strong>' : '') + ' | Non conformes : <strong style="color:#e60000">' + totalNC + '</strong>';
     if (coefNote()) s += '<br><span style="font-size:12px;color:#555">' + coefNote() + '</span>';
     s += '</div>';
 
@@ -2214,7 +2262,7 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
         catNum++;
         var catC = 0, catNC = 0;
         var ncItems = [];
-        var cItems = [];
+        var cItems = [], bItems = [];
 
         activeItems(catKey).forEach(function(item) {
             var checked = document.querySelector('input[name="' + item.id + '"]:checked');
@@ -2222,6 +2270,7 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
             var cmtDiv = document.getElementById('cmt-' + item.id);
             var comment = cmtDiv ? (cmtDiv.querySelector('textarea').value || '') : '';
             if (val === 'C') { catC++; cItems.push(item.label); }
+            else if (val === 'B') { catC += pointValue(val); bItems.push({ label: item.label, comment: comment }); }
             else if (isPartial(val)) { catC += pointValue(val); ncItems.push({ label: item.label, comment: comment, corrective: item.corrective || '', partial: val }); }
             else if (val === 'NC') { catNC++; ncItems.push({ label: item.label, comment: comment, corrective: item.corrective || '' }); }
         });
@@ -2234,7 +2283,9 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
         s += '<p style="font-size:15px;font-weight:700;border-bottom:2px solid #e60000;padding-bottom:4px;margin-bottom:8px">';
         s += catNum + '. ' + catTitle(catKey) + ' <span style="color:' + catColor + '">(' + catPct + '%)</span></p>';
 
-        if (ncItems.length === 0 && catC > 0) {
+        if (ncItems.length === 0 && bItems.length > 0) {
+            s += '<p style="color:#059669">✅ Aucun manquement n\'a été relevé.</p>';
+        } else if (ncItems.length === 0 && catC > 0) {
             // Tout conforme
             s += '<p style="color:#059669">✅ Aucun manquement n\'a été relevé. L\'ensemble des points de contrôle est conforme.</p>';
         } else if (ncItems.length > 0) {
@@ -2272,7 +2323,11 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
             s += '</ul></div>';
         }
 
-        if (cItems.length > 0 && ncItems.length > 0) {
+        if (bItems.length > 0) {
+            s += '<p style="font-size:13px;color:#2563eb;margin-top:6px">🔵 Peut mieux faire : ' + bItems.map(function(b) { return b.label + (b.comment ? ' (' + b.comment + ')' : ''); }).join(', ') + '.</p>';
+        }
+
+        if (cItems.length > 0 && (ncItems.length > 0 || bItems.length > 0)) {
             // Points conformes en résumé
             s += '<p style="font-size:13px;color:#059669;margin-top:6px">✅ Points conformes (' + cItems.length + '/' + catActive + ') : ' + cItems.join(', ') + '.</p>';
         }
@@ -2530,6 +2585,7 @@ function resetForm() {
     applyAllSectorStates();
     document.querySelectorAll('.category.open').forEach(function(c) { c.classList.remove('open'); });
     document.getElementById('report-wrap').classList.remove('visible');
+    FINAL_GRADE = ''; renderFinalGrade();
     updateScores(); window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 }
@@ -2845,6 +2901,8 @@ function initApp() {
     refreshBuiltinItems(builtin, ['sa20','sa21','hg23','hg24']);
     // 14/12/2026 (2) : circuit de stockage en hygiène (la rubrique Emballage personnalisé est ajoutée d'office)
     insertBuiltinItems(builtin, ['hg35']);
+    // 15/12/2026 : casiers, bois / carton, outils, ustensiles tacos
+    insertBuiltinItems(builtin, ['hg36','hg37','hg38','ta17','sg11','sg12']);
     rebuildStoreDropdown(); rebuildInspectorDropdown();
     document.getElementById('ctrl-date').valueAsDate = new Date();
     var now = new Date(); document.getElementById('ctrl-time').value = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
