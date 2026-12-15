@@ -555,6 +555,30 @@
             .category .check-item .comment-btn { padding: 8px 12px; }
         }
         @media print { .rpt-item, .rpt-nc-item { font-size: 13px !important; } }
+        /* Lignes du rapport */
+        .rpt-line .st { flex: 0 0 150px; font-weight: 600; }
+        .rpt-line .tx { flex: 1; min-width: 0; }
+        .rpt-item .cmt { margin-left: 0; }
+        .rpt-photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 8px 158px; }
+        .rpt-photo { width: 120px; height: 90px; border-radius: 6px; border: 1px solid #e5e7eb; background-size: cover; background-position: center; }
+        .rpt-par { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+        @media (max-width: 480px) { .rpt-line { flex-wrap: wrap; gap: 2px; } .rpt-line .st, .rpt-line .tx { flex: 1 1 100%; } .rpt-photos { margin-left: 0; } }
+        /* Pages du PDF : même mise en page sur téléphone, tablette et ordinateur */
+        .pdf-stage { position: absolute; left: -10000px; top: 0; width: 718px; }
+        .pdf-page { width: 718px; background: #fff; color: #16181d; overflow: hidden; }
+        .pdf-page .rpt-header { padding: 18px 24px; border-radius: 12px; }
+        .pdf-page .rpt-meta { grid-template-columns: repeat(3, 1fr); padding: 14px 20px; }
+        .pdf-page .rpt-score-box { padding: 16px 20px; }
+        .pdf-page .rpt-kpis { grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 20px; }
+        .pdf-page .rpt-cat { padding: 12px 20px; }
+        .pdf-page .rpt-item { padding: 4px 0; }
+        .pdf-page .rpt-line { flex-wrap: nowrap; gap: 8px; }
+        .pdf-page .rpt-line .st { flex: 0 0 150px; }
+        .pdf-page .rpt-line .tx { flex: 1 1 0; }
+        .pdf-page .rpt-photos { margin: 2px 0 6px 158px; }
+        .pdf-page .rpt-nc-summary { border-radius: 12px; padding: 12px 20px; }
+        .pdf-wait { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: rgba(15,16,18,.6); }
+        .pdf-wait div { background: #fff; color: #16181d; border-radius: 14px; padding: 20px 28px; font-size: 16px; font-weight: 600; }
         /* Note finale A / B / C / D et point bleu */
         .header { flex-wrap: wrap; row-gap: 8px; }
         .header-grade { flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -683,7 +707,7 @@
     <div class="category" data-cat="service">
         <div class="category-header" onclick="togCat(this)">
             <h3><span class="cat-icon">🤝</span> Efficacité du service</h3>
-            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 10</span><span class="chevron">▼</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 11</span><span class="chevron">▼</span></div>
         </div>
         <div class="category-body">
             <div class="check-list" id="list-service"></div>
@@ -818,7 +842,7 @@
 
     <div class="global-comment">
         <h3>💬 Commentaire général</h3>
-        <textarea id="global-comment" placeholder="Observations générales sur le contrôle..."></textarea>
+        <textarea id="global-comment" oninput="renderGlobalComment()" placeholder="Écrivez votre message (facultatif)..."></textarea>
     </div>
 
     <div class="action-bar">
@@ -989,7 +1013,8 @@ var DATA = {
             { id:"ef7", label:"Prise de commande conforme à la méthode de la franchise", corrective:"Reformer l'équipe à la méthode de prise de commande PIZZ'ALIF (ordre, reformulation, suggestion de vente).", reasons:[{"label": "Commande non reformulée", "comment": "Commande non reformulée au client constatée. Rappeler la méthode de prise de commande."}, {"label": "Pas de suggestion de vente", "comment": "Absence de suggestion de vente constatée. Rappeler les techniques de vente additionnelle."}, {"label": "Méthode non respectée", "comment": "Méthode de prise de commande non respectée constatée. Reformer l'équipe sous 7 jours."}] },
             { id:"ef8", label:"Comptoir propre", corrective:"Nettoyer et désinfecter immédiatement : comptoir. Inscrire ce poste au plan de nettoyage et vérifier son application à chaque service.", reasons:[{"label": "Sale / encrassé", "comment": "Saleté ou encrassement constaté : comptoir. Nettoyer et désinfecter immédiatement, puis inscrire ce poste au plan de nettoyage."}, {"label": "Graisse ou résidus", "comment": "Graisse ou résidus alimentaires constatés : comptoir. Dégraisser et nettoyer en profondeur avant le prochain service."}, {"label": "Sale ET entretien non suivi", "comment": "Saleté constatée et entretien non suivi : comptoir. Nettoyage en profondeur immédiat et rappel du plan de nettoyage à l'équipe."}] },
             { id:"ef9", label:"Comptoir rangé", corrective:"Ranger le comptoir : seuls les éléments nécessaires au service doivent y rester.", reasons:[{"label": "Comptoir encombré", "comment": "Comptoir encombré constaté. Ranger immédiatement."}, {"label": "Matériel mal rangé", "comment": "Matériel de service mal rangé constaté sur le comptoir. Définir un emplacement pour chaque élément."}, {"label": "Encombré ET désorganisé", "comment": "Comptoir encombré et désorganisé constaté. Rangement immédiat et rappel des règles à l'équipe."}] },
-            { id:"ef10", label:"Aucun produit ou objet étranger sur le comptoir", corrective:"Retirer du comptoir tout produit ou objet sans rapport avec le service (téléphones, affaires personnelles, cartons, produits d'entretien).", reasons:[{"label": "Affaires personnelles", "comment": "Affaires personnelles (téléphone, sac, boisson) constatées sur le comptoir. Ranger dans les casiers."}, {"label": "Produits ou cartons", "comment": "Produits ou cartons posés sur le comptoir constatés. Ranger immédiatement au dépôt."}, {"label": "Produits d'entretien", "comment": "Produits d'entretien posés sur le comptoir constatés. Ranger immédiatement dans la zone dédiée."}] }
+            { id:"ef10", label:"Aucun produit ou objet étranger sur le comptoir", corrective:"Retirer du comptoir tout produit ou objet sans rapport avec le service (téléphones, affaires personnelles, cartons, produits d'entretien).", reasons:[{"label": "Affaires personnelles", "comment": "Affaires personnelles (téléphone, sac, boisson) constatées sur le comptoir. Ranger dans les casiers."}, {"label": "Produits ou cartons", "comment": "Produits ou cartons posés sur le comptoir constatés. Ranger immédiatement au dépôt."}, {"label": "Produits d'entretien", "comment": "Produits d'entretien posés sur le comptoir constatés. Ranger immédiatement dans la zone dédiée."}] },
+            { id:"ef11", label:"Tenue du personnel adaptée au poste (cuisine ou caisse)", corrective:"Faire porter à chaque employé la tenue prévue pour son poste, en cuisine comme en caisse, propre et complète. Prévoir des tenues de rechange.", reasons:[{"label": "Tenue cuisine non adaptée", "comment": "Tenue non adaptée constatée en cuisine. Faire porter immédiatement la tenue prévue pour ce poste."}, {"label": "Tenue caisse non adaptée", "comment": "Tenue non adaptée constatée en caisse. Faire porter immédiatement la tenue prévue pour ce poste."}, {"label": "Tenue sale / incomplète", "comment": "Tenue du personnel sale ou incomplète constatée. La changer ou la compléter immédiatement."}] }
         ]
     },
     hygiene: {
@@ -1348,7 +1373,7 @@ function buildKpiHtml() {
             html += '<div class="rpt-kpi"><div class="k-val" style="color:#bbb">—</div><div class="k-sub">non applicable</div><div class="k-name">' + k.name + '</div><div class="k-bar"><span style="width:0"></span></div></div>';
         } else {
             var col = kpiColor(k.pct);
-            html += '<div class="rpt-kpi"><div class="k-val" style="color:' + col + '">' + k.pct + '%</div><div class="k-sub">' + fmtPts(k.conforme) + '/' + k.evalue + ' conformes</div><div class="k-name">' + k.name + '</div><div class="k-bar"><span style="width:' + k.pct + '%;background:' + col + '"></span></div></div>';
+            html += '<div class="rpt-kpi"><div class="k-val" style="color:' + col + '">' + k.pct + '%</div><div class="k-sub">' + fmtPts(k.conforme) + '/' + fmtPts(k.evalue) + ' conformes</div><div class="k-name">' + k.name + '</div><div class="k-bar"><span style="width:' + k.pct + '%;background:' + col + '"></span></div></div>';
         }
     });
     return html + '</div>';
@@ -1982,52 +2007,16 @@ function updateScores() {
     document.getElementById('header-pct').textContent = totalAll > 0 ? Math.round(conformeAll / totalAll * 100) + '%' : '—';
 }
 
-function generateAutoComment(pct, verdict, totalC, totalNC, evaluated, nonConformes, storeName, inspector, dateStr) {
-    var txt = '';
-
-    // Introduction avec verdict
-    if (pct >= 80) {
-        txt += 'Le contrôle de l\'établissement ' + storeName + ' est globalement satisfaisant avec un score de conformité de ' + pct + '% (' + totalC + '/' + evaluated + ' points conformes). ';
-    } else if (pct >= 50) {
-        txt += 'Le contrôle de l\'établissement ' + storeName + ' révèle un niveau de conformité insuffisant avec un score de ' + pct + '% (' + totalC + '/' + evaluated + ' points conformes). Des améliorations significatives sont nécessaires. ';
-    } else {
-        txt += 'Le contrôle de l\'établissement ' + storeName + ' révèle un niveau de conformité critique avec un score de ' + pct + '% (' + totalC + '/' + evaluated + ' points conformes). Une mise en conformité urgente est exigée. ';
-    }
-
-    if (totalNC === 0) {
-        txt += 'Aucune non-conformité n\'a été relevée. L\'établissement respecte l\'ensemble des standards PIZZ\'ALIF. Félicitations à l\'équipe.';
-        return txt;
-    }
-
-    txt += totalNC + ' non-conformité' + (totalNC > 1 ? 's' : '') + ' ' + (totalNC > 1 ? 'ont été relevées' : 'a été relevée') + '.\n\n';
-
-    // Regrouper les NC par catégorie
-    var ncByCat = {};
-    nonConformes.forEach(function(nc) {
-        if (!ncByCat[nc.cat]) ncByCat[nc.cat] = [];
-        ncByCat[nc.cat].push(nc);
-    });
-
-    // Points critiques par catégorie
-    txt += 'Points critiques :\n';
-    Object.keys(ncByCat).forEach(function(cat) {
-        txt += '\n' + cat + ' (' + ncByCat[cat].length + ' NC) :\n';
-        ncByCat[cat].forEach(function(nc) {
-            txt += '- ' + nc.label + '\n';
-        });
-    });
-
-    // Conclusion
-    txt += '\n';
-    if (pct >= 80) {
-        txt += 'Malgré ces quelques points à corriger, l\'établissement maintient un bon niveau général. Les corrections doivent être apportées dans les meilleurs délais.';
-    } else if (pct >= 50) {
-        txt += 'L\'établissement doit impérativement corriger ces non-conformités dans un délai de 15 jours. Un contrôle de suivi sera programmé pour vérifier la mise en conformité.';
-    } else {
-        txt += 'ATTENTION : Le nombre de non-conformités est critique. L\'établissement doit prendre des mesures correctives immédiates sur l\'ensemble des points relevés. Un contrôle de suivi sera programmé sous 7 jours.';
-    }
-
-    return txt;
+// Commentaire général : écrit librement par le contrôleur, jamais rempli d'office.
+// S'il est vide, rien n'apparaît ; modifié après coup, il se met à jour dans le rapport et le mail.
+function escHtml(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function renderGlobalComment() {
+    var t = document.getElementById('global-comment').value.trim();
+    var lines = t.split('\n').map(function(l) { return '<div class="rpt-par">' + (escHtml(l) || '&nbsp;') + '</div>'; }).join('');
+    var r = document.getElementById('rpt-global-comment');
+    if (r) { r.innerHTML = t ? '<h4>💬 Commentaire général</h4>' + lines : ''; r.style.display = t ? '' : 'none'; }
+    var m = document.getElementById('mail-global-comment');
+    if (m) m.innerHTML = t ? '<div style="margin-top:20px"><p style="font-size:15px;font-weight:700;margin-bottom:6px">Commentaire du contrôleur</p>' + lines + '</div>' : '';
 }
 
 // Note finale (A, B, C ou D) choisie par le contrôleur en haut de page.
@@ -2043,6 +2032,12 @@ function renderFinalGrade() {
     if (r) { r.className = 'final-grade' + (FINAL_GRADE ? ' g-' + FINAL_GRADE : ''); r.innerHTML = FINAL_GRADE ? 'Note finale : <b>' + FINAL_GRADE + '</b>' : ''; }
     var m = document.getElementById('mail-final-grade');
     if (m) m.innerHTML = FINAL_GRADE ? '<strong style="font-size:16px">Note finale : ' + FINAL_GRADE + '</strong><br>' : '';
+}
+
+// Photos en image de fond : jamais déformées, y compris dans le PDF.
+function photosHtml(list) {
+    if (!list.length) return '';
+    return '<div class="rpt-photos">' + list.map(function(src) { return '<div class="rpt-photo" style="background-image:url(' + src + ')"></div>'; }).join('') + '</div>';
 }
 
 function generateReport() {
@@ -2124,8 +2119,8 @@ function generateReport() {
             if (val === 'C') { catC++; totalC += w; } else if (isPartial(val)) { var pv = pointValue(val); catC += pv; totalC += w * pv; if (val === 'B') totalB++; else totalP++; totalPLoss += w * (1 - pv); (val === 'B' ? mieux : partiels).push({ cat: cat.name, label: item.label, comment: comment, level: val }); } else if (val === 'NC') { catNC++; totalNC++; totalNCLoss += w; nonConformes.push({ cat: cat.name, label: item.label, comment: comment }); }
             totalItems += w;
             var statusIcon = val === 'C' ? '<span style="color:var(--green)">✅ Conforme</span>' : isPartial(val) ? '<span style="color:' + LEVELS[val].color + '">' + levelText(val) + '</span>' : val === 'NC' ? '<span style="color:var(--red)">✖ Non conforme</span>' : '<span style="color:var(--gray-500)">— Non évalué</span>';
-            itemsHtml += '<div class="rpt-item">' + statusIcon + ' <span>' + item.label + '</span>' + (comment ? '<span class="cmt">→ ' + comment + '</span>' : '') + '</div>';
-            if (photos.length > 0) { itemsHtml += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px 32px">'; photos.forEach(function(src) { itemsHtml += '<img src="' + src + '" style="width:100px;height:75px;object-fit:cover;border-radius:6px;border:1px solid var(--gray-200)">'; }); itemsHtml += '</div>'; }
+            if (val === 'B') statusIcon = '<span style="color:' + LEVELS.B.color + '">🔵 Peut mieux faire</span>';
+            itemsHtml += '<div class="rpt-block"><div class="rpt-item rpt-line"><div class="st">' + statusIcon + '</div><div class="tx"><span>' + item.label + '</span>' + (comment ? '<div class="cmt">→ ' + comment + '</div>' : '') + '</div></div>' + photosHtml(photos) + '</div>';
         });
         var catPct = catTotal > 0 ? Math.round(catC / catTotal * 100) : 0;
         var catCls = catPct >= 80 ? 'good' : catPct >= 50 ? 'warn' : 'bad';
@@ -2161,12 +2156,12 @@ function generateReport() {
 
         var tPhotos = tempPhotoStore[t.id] || [];
         if (isOk) {
-            tempHtml += '<div class="rpt-item"><span style="color:var(--green)">✅</span> <span>' + t.label + ' : <strong>' + v.value + '°C</strong> <span style="color:var(--green)">(norme : ' + norme + ')</span></span></div>';
+            tempHtml += '<div class="rpt-block"><div class="rpt-item"><span style="color:var(--green)">✅</span> <span>' + t.label + ' : <strong>' + v.value + '°C</strong> <span style="color:var(--green)">(norme : ' + norme + ')</span></span></div>';
         } else {
-            tempHtml += '<div class="rpt-item"><span style="color:var(--red)">⚠️</span> <span>' + t.label + ' : <strong style="color:var(--red)">' + v.value + '°C</strong> <span style="color:var(--red)">(norme : ' + norme + ')</span>' + (reason ? ' — <em>' + reason + '</em>' : '') + '</span></div>';
+            tempHtml += '<div class="rpt-block"><div class="rpt-item"><span style="color:var(--red)">⚠️</span> <span>' + t.label + ' : <strong style="color:var(--red)">' + v.value + '°C</strong> <span style="color:var(--red)">(norme : ' + norme + ')</span>' + (reason ? ' — <em>' + reason + '</em>' : '') + '</span></div>';
             tempNCs.push({ cat: 'Températures', label: t.label + ' : ' + v.value + '°C (norme : ' + norme + ')', comment: reason || 'Température hors norme' });
         }
-        if (tPhotos.length > 0) { tempHtml += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px 32px">'; tPhotos.forEach(function(src) { tempHtml += '<img src="' + src + '" style="width:100px;height:75px;object-fit:cover;border-radius:6px;border:1px solid var(--gray-200)">'; }); tempHtml += '</div>'; }
+        tempHtml += photosHtml(tPhotos) + '</div>';
     });
     tempHtml += '</div>';
     nonConformes = nonConformes.concat(tempNCs);
@@ -2179,12 +2174,6 @@ function generateReport() {
     var verdict = globalPct >= 80 ? 'CONFORME' : globalPct >= 50 ? 'À AMÉLIORER' : 'NON CONFORME';
     var clr2 = globalCls === 'good' ? 'green' : globalCls === 'warn' ? 'orange' : 'red';
 
-    // Auto-generate global comment
-    var globalComment = generateAutoComment(globalPct, verdict, fmtPts(totalC), totalNC, fmtPts(evaluated), nonConformes, storeName, inspector, dateStr);
-    if (totalP > 0) globalComment += '\n\n' + totalP + ' point' + (totalP > 1 ? 's' : '') + ' partiellement conforme' + (totalP > 1 ? 's' : '') + ' : ' + partiels.map(function(p) { return p.label + ' (' + LEVELS[p.level].name.toLowerCase() + ', ' + fmtPts(LEVELS[p.level].pts) + ' pt)'; }).join(', ') + '.';
-    if (totalB > 0) globalComment += '\n\nPeut mieux faire (' + totalB + ' point' + (totalB > 1 ? 's' : '') + ') : ' + mieux.map(function(p) { return p.label; }).join(', ') + '.';
-    document.getElementById('global-comment').value = globalComment;
-
     var html = '<div style="background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden">' +
         '<div class="rpt-header"><div style="font-size:28px;font-weight:900;letter-spacing:1px;margin-bottom:4px">PIZZ\'ALIF</div><h2>Rapport de Contrôle Franchise</h2><p>' + storeName + (storeAddr ? ' — ' + storeAddr : '') + (storeSiren ? ' — SIREN : ' + storeSiren : '') + '</p></div>' +
         '<div class="rpt-meta">' +
@@ -2193,7 +2182,7 @@ function generateReport() {
             '<div class="rpt-meta-item"><div class="label">SIREN</div><div class="value">' + (storeSiren || '—') + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Contrôleur</div><div class="value">' + inspector + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Date</div><div class="value">' + dateStr + (ctrlTime ? ' à ' + ctrlTime : '') + '</div></div>' +
-            '<div class="rpt-meta-item"><div class="label">Points obtenus (avec coef.)</div><div class="value" style="color:var(--green)">' + fmtPts(totalC) + '/' + totalItems + '</div></div>' +
+            '<div class="rpt-meta-item"><div class="label">Points obtenus (avec coef.)</div><div class="value" style="color:var(--green)">' + fmtPts(totalC) + '/' + fmtPts(totalItems) + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Peut mieux faire (bleu)</div><div class="value" style="color:#2563eb">' + totalB + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Partiels (jaune, orange)</div><div class="value" style="color:#d97706">' + totalP + '</div></div>' +
             '<div class="rpt-meta-item"><div class="label">Non conformes</div><div class="value" style="color:var(--red)">' + totalNC + '</div></div>' +
@@ -2201,7 +2190,7 @@ function generateReport() {
         '<div class="rpt-score-box"><div class="score-circle ' + globalCls + '">' + globalPct + '%<small>' + fmtPts(totalC) + '/' + fmtPts(evaluated) + '</small></div><div class="rpt-verdict" style="color:var(--' + clr2 + ')">' + verdict + '</div><div id="rpt-final-grade"></div></div>' +
         (coefNote() ? '<div class="rpt-cat"><h4>⚖️ Coefficients</h4><div class="rpt-item"><span>' + coefNote() + '</span></div></div>' : '') +
         buildKpiHtml() + catHtml + tempHtml;
-    if (globalComment) html += '<div class="rpt-cat"><h4>💬 Commentaire général</h4><p style="font-size:14px;line-height:1.6;white-space:pre-line">' + globalComment + '</p></div>';
+    html += '<div class="rpt-cat" id="rpt-global-comment" data-keep="1" style="display:none"></div>';
     if (mieux.length > 0) { html += '<div class="rpt-cat"><h4>🔵 Peut mieux faire (' + mieux.length + ')</h4>'; mieux.forEach(function(p) { html += '<div class="rpt-item"><span><strong>' + p.cat + '</strong> — ' + p.label + (p.comment ? '<br><em style="color:var(--gray-500)">→ ' + p.comment + '</em>' : '') + '</span></div>'; }); html += '</div>'; }
     if (partiels.length > 0) { html += '<div class="rpt-cat"><h4>🟡 Points partiellement conformes (' + partiels.length + ')</h4>'; partiels.forEach(function(p) { html += '<div class="rpt-item"><span><span style="color:' + LEVELS[p.level].color + '">' + levelText(p.level) + '</span> <strong>' + p.cat + '</strong> — ' + p.label + (p.comment ? '<br><em style="color:var(--gray-500)">→ ' + p.comment + '</em>' : '') + '</span></div>'; }); html += '</div>'; }
     if (nonConformes.length > 0) { html += '<div class="rpt-nc-summary"><h4>⚠️ Résumé des Non-Conformités (' + nonConformes.length + ')</h4>'; nonConformes.forEach(function(nc) { html += '<div class="rpt-nc-item"><strong>' + nc.cat + '</strong> — ' + nc.label + (nc.comment ? '<br><em style="color:var(--gray-500)">→ ' + nc.comment + '</em>' : '') + '</div>'; }); html += '</div>'; }
@@ -2209,13 +2198,13 @@ function generateReport() {
 
     document.getElementById('report-content').innerHTML = html;
     document.getElementById('report-wrap').classList.add('visible');
-    try { generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateStr, ctrlTime, globalPct, verdict, totalC, totalNC, totalItems, nonConformes, globalComment, totalP, totalB); } catch(e) { console.error(e); }
-    renderFinalGrade();
+    try { generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateStr, ctrlTime, globalPct, verdict, totalC, totalNC, totalItems, nonConformes, totalP, totalB); } catch(e) { console.error(e); }
+    renderFinalGrade(); renderGlobalComment();
 
     document.getElementById('report-wrap').scrollIntoView({ behavior: 'smooth' });
 }
 
-function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateStr, ctrlTime, globalPct, verdict, totalC, totalNC, totalItems, nonConformes, globalComment, totalP, totalB) {
+function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateStr, ctrlTime, globalPct, verdict, totalC, totalNC, totalItems, nonConformes, totalP, totalB) {
     document.getElementById('mail-subject').textContent = 'Rapport de contrôle franchise PIZZ\'ALIF — ' + storeName + ' — ' + dateStr;
 
     var html = '';
@@ -2239,7 +2228,7 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
     var kpiRows = '';
     computeKpis().forEach(function(k) {
         var val = (k.pct === null) ? '<span style="color:#999">non applicable</span>'
-            : '<strong style="color:' + kpiColor(k.pct) + '">' + k.pct + '%</strong> <span style="color:#777">(' + fmtPts(k.conforme) + '/' + k.evalue + ')</span>';
+            : '<strong style="color:' + kpiColor(k.pct) + '">' + k.pct + '%</strong> <span style="color:#777">(' + fmtPts(k.conforme) + '/' + fmtPts(k.evalue) + ')</span>';
         kpiRows += '<tr><td style="padding:4px 10px 4px 0;font-size:13px;color:#374151">' + k.name + '</td><td style="padding:4px 0;font-size:13px;text-align:right">' + val + '</td></tr>';
     });
     s += '<p style="font-size:14px;font-weight:700;margin:18px 0 4px">Indicateurs de performance</p>';
@@ -2406,6 +2395,8 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
     });
     s += '</table></div>';
 
+    s += '<div id="mail-global-comment"></div>';
+
     // === CONCLUSION ADAPTÉE AU SCORE ===
     s += '<div style="margin-top:20px;padding-top:16px;border-top:2px solid #e5e7eb">';
 
@@ -2517,23 +2508,138 @@ function exportPhotos() {
     });
 }
 
+// Répartit le rapport sur des pages A4 : une ligne (point + message + photos) n'est jamais coupée.
+// Ce qui ne tient pas en bas de page passe en entier sur la page suivante.
+var PDF_PAGE_H = 1040; // hauteur utile en px pour 190 mm de large (A4, marges de 10 mm)
+function buildPdfPages(el) {
+    var stage = document.createElement('div'); stage.className = 'pdf-stage'; document.body.appendChild(stage);
+    var page, pages = [];
+    function newPage() { page = document.createElement('div'); page.className = 'pdf-page'; stage.appendChild(page); pages.push(page); }
+    function fits() { return page.offsetHeight <= PDF_PAGE_H; }
+    function tryAdd(parent, node) { parent.appendChild(node); if (fits()) return true; parent.removeChild(node); return false; }
+    // Un bloc plus haut qu'une page entière (message très long, dizaines de photos) est découpé en morceaux.
+    function splitUnit(u) {
+        var out = [];
+        var ph = u.querySelector && u.querySelector('.rpt-photos');
+        if (ph && ph.children.length > 4) {
+            var all = Array.prototype.slice.call(ph.children);
+            for (var i = 0; i < all.length; i += 4) {
+                var c = i === 0 ? u.cloneNode(true) : document.createElement('div');
+                if (i === 0) c.querySelector('.rpt-photos').innerHTML = ''; else c.innerHTML = '<div class="rpt-photos"></div>';
+                all.slice(i, i + 4).forEach(function(n) { c.querySelector('.rpt-photos').appendChild(n.cloneNode(true)); });
+                out.push(c);
+            }
+            return out;
+        }
+        var target = u.classList.contains('rpt-par') ? u : u.querySelector('.cmt, em');
+        if (!target) return [u];
+        var words = target.textContent.split(' '), full = target.textContent;
+        if (full.length < 600) return [u];
+        for (var w = 0, first = true; w < words.length; first = false) {
+            var part = ''; while (w < words.length && (part.length < 500 || !/[.!?]$/.test(part)) && part.length < 700) part += (part ? ' ' : '') + words[w++];
+            var n;
+            if (first) { n = u.cloneNode(true); (n.classList.contains('rpt-par') ? n : n.querySelector('.cmt, em')).textContent = part; }
+            else { n = document.createElement('div'); n.className = 'rpt-par'; n.textContent = part; }
+            out.push(n);
+        }
+        return out;
+    }
+    function addSection(sec) {
+        var whole = sec.cloneNode(true);
+        if (tryAdd(page, whole)) return;
+        var hadContent = page.children.length > 0;
+        // Petite rubrique ou commentaire du contrôleur : gardé en un seul morceau sur une nouvelle page
+        if (hadContent) {
+            var old = page; newPage();
+            var ok = tryAdd(page, whole);
+            if (ok && (sec.getAttribute('data-keep') || whole.offsetHeight < 200)) return;
+            if (ok) page.removeChild(whole);
+            stage.removeChild(page); pages.pop(); page = old;
+        }
+        var heads = [], units = [];
+        Array.prototype.forEach.call(sec.children, function(c) {
+            if (c.tagName === 'H4' || c.classList.contains('rpt-cat-score')) heads.push(c); else units.push(c);
+        });
+        if (!units.length) { if (hadContent) newPage(); page.appendChild(whole); return; }
+        var shell, count;
+        function open(suite) {
+            shell = sec.cloneNode(false); shell.removeAttribute('id'); count = 0;
+            heads.forEach(function(h) {
+                if (suite && h.tagName !== 'H4') return;
+                var c = h.cloneNode(true); if (suite) c.textContent += ' (suite)'; shell.appendChild(c);
+            });
+            page.appendChild(shell);
+        }
+        open(false);
+        var started = false, queue = units.slice(), splitDone = [];
+        while (queue.length) {
+            var u = queue.shift(), n = u.cloneNode(true);
+            if (tryAdd(shell, n)) { count++; continue; }
+            if (count > 0 || page.children.length > 1) {
+                // Pas de titre seul (ou avec une seule ligne) en bas de page
+                var carry = [];
+                if (!started && count < 2 && page.children.length > 1) {
+                    carry = Array.prototype.slice.call(shell.children, heads.length);
+                    page.removeChild(shell); newPage(); open(false);
+                } else { started = true; newPage(); open(true); }
+                queue = carry.concat([u], queue); started = started || false;
+                continue;
+            }
+            if (splitDone.indexOf(u) === -1) {
+                var parts = splitUnit(u); splitDone = splitDone.concat(parts);
+                if (parts.length > 1) { queue = parts.concat(queue); continue; }
+            }
+            shell.appendChild(n); count++; // dernier recours : bloc indivisible
+        }
+    }
+    newPage();
+    Array.prototype.forEach.call(el.firstElementChild.children, function(sec) {
+        if (sec.style.display === 'none') return;
+        if (sec.classList.contains('rpt-cat') || sec.classList.contains('rpt-nc-summary')) { addSection(sec); return; }
+        var c = sec.cloneNode(true);
+        if (!tryAdd(page, c)) { if (page.children.length) newPage(); page.appendChild(c); }
+    });
+    return { stage: stage, pages: pages };
+}
+
+var _pdfBusy = false;
 function _generatePDFFromElement(el, filename, callback) {
-    var savedScroll = window.scrollY;
+    if (_pdfBusy) return;
+    _pdfBusy = true;
+    var savedScroll = window.scrollY, built = null;
+    var wait = document.createElement('div'); wait.className = 'pdf-wait'; wait.innerHTML = '<div role="status">Création du PDF…</div>';
+    document.body.appendChild(wait);
+    function done() {
+        if (built) built.stage.remove();
+        wait.remove(); _pdfBusy = false; window.scrollTo(0, savedScroll);
+    }
     window.scrollTo(0, 0);
     setTimeout(function() {
-        html2pdf().set({
-            margin: [10, 10, 10, 10],
-            filename: filename,
-            image: { type: 'jpeg', quality: 0.95 },
-            html2canvas: { scale: 2, useCORS: true, scrollY: 0, scrollX: 0 },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-            pagebreak: { mode: ['css'], avoid: ['.rpt-header', '.rpt-meta', '.rpt-score-box', '.rpt-cat', '.rpt-nc-summary', '.rpt-item'] }
-        }).from(el).save().then(function() {
-            window.scrollTo(0, savedScroll);
-            if (callback) callback();
-        }).catch(function(err) {
-            console.error('PDF error:', err);
-            window.scrollTo(0, savedScroll);
+        var chain;
+        try {
+            built = buildPdfPages(el);
+            var skip = ['container', 'header', 'pin-screen', 'settings-modal', 'pdf-stage', 'pdf-wait'];
+            chain = html2pdf().set({
+                margin: [10, 10, 10, 10],
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.95 },
+                html2canvas: { scale: 2, useCORS: true, scrollY: 0, scrollX: 0, logging: false,
+                    ignoreElements: function(n) { return !!n.classList && skip.some(function(c) { return n.classList.contains(c); }); } },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: [] }
+            });
+            built.pages.forEach(function(pg, i) {
+                if (i > 0) chain = chain.get('pdf').then(function(pdf) { pdf.addPage(); });
+                chain = chain.then(function() { wait.firstChild.textContent = 'Création du PDF : page ' + (i + 1) + ' / ' + built.pages.length; })
+                    .from(pg).toContainer().toCanvas().toPdf();
+            });
+            chain = chain.get('pdf').then(function(pdf) {
+                var n = pdf.internal.getNumberOfPages();
+                for (var i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text('Page ' + i + ' / ' + n, 200, 292, { align: 'right' }); }
+            }).save();
+        } catch(err) { chain = Promise.reject(err); }
+        chain.then(function() { done(); if (callback) callback(); }, function(err) {
+            console.error('PDF error:', err); done();
             customAlert('Erreur lors de la génération du PDF. Veuillez réessayer.');
             if (callback) callback();
         });
@@ -2903,6 +3009,8 @@ function initApp() {
     insertBuiltinItems(builtin, ['hg35']);
     // 15/12/2026 : casiers, bois / carton, outils, ustensiles tacos
     insertBuiltinItems(builtin, ['hg36','hg37','hg38','ta17','sg11','sg12']);
+    // 15/12/2026 (2) : tenue du personnel
+    insertBuiltinItems(builtin, ['ef11']);
     rebuildStoreDropdown(); rebuildInspectorDropdown();
     document.getElementById('ctrl-date').valueAsDate = new Date();
     var now = new Date(); document.getElementById('ctrl-time').value = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
