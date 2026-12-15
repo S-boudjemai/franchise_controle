@@ -7,7 +7,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#010101">
     <title>PIZZ'ALIF - Contrôle Franchise</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         :root {
@@ -1941,7 +1942,7 @@ function handlePhotos(itemId, input) {
                 var canvas = document.createElement('canvas'); var scale = Math.min(1, 800 / img.width);
                 canvas.width = img.width * scale; canvas.height = img.height * scale;
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                photoStore[itemId].push(canvas.toDataURL('image/jpeg', 0.7));
+                photoStore[itemId].push(canvas.toDataURL('image/jpeg', 0.7)); freeCanvas(canvas);
                 renderPhotoPreview(itemId);
             }; img.src = e.target.result;
         }; reader.readAsDataURL(file);
@@ -1967,7 +1968,7 @@ function handleTempPhotos(tempId, input) {
                 var canvas = document.createElement('canvas'); var scale = Math.min(1, 800 / img.width);
                 canvas.width = img.width * scale; canvas.height = img.height * scale;
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                tempPhotoStore[tempId].push(canvas.toDataURL('image/jpeg', 0.7));
+                tempPhotoStore[tempId].push(canvas.toDataURL('image/jpeg', 0.7)); freeCanvas(canvas);
                 renderTempPhotoPreview(tempId);
             }; img.src = e.target.result;
         }; reader.readAsDataURL(file);
@@ -2602,48 +2603,70 @@ function buildPdfPages(el) {
     return { stage: stage, pages: pages };
 }
 
+// Safari (iPhone, iPad) limite la mémoire des images : chaque canevas est libéré dès qu'il a servi.
+function freeCanvas(c) { if (c) { c.width = 0; c.height = 0; } }
+
+// Transforme une page en image. Si l'appareil manque de mémoire, nouvel essai en qualité un peu plus basse.
+function renderPdfPage(pg, scales) {
+    var skip = ['container', 'header', 'pin-screen', 'settings-modal', 'modal-overlay', 'pdf-wait'], timer, late = false;
+    var timeout = new Promise(function(ok, ko) { timer = setTimeout(function() { late = true; ko(new Error('délai dépassé')); }, 45000); });
+    var shot = html2canvas(pg, {
+        scale: scales[0], useCORS: true, scrollX: 0, scrollY: 0, logging: false, backgroundColor: '#ffffff',
+        ignoreElements: function(n) {
+            if (!n.classList) return false;
+            if (n.classList.contains('pdf-page')) return n !== pg;
+            return skip.some(function(c) { return n.classList.contains(c); });
+        }
+    }).then(function(canvas) {
+        if (late) { freeCanvas(canvas); return null; }
+        var w = canvas.width, h = canvas.height, img = canvas.toDataURL('image/jpeg', 0.92);
+        freeCanvas(canvas);
+        if (!w || !h || img.length < 1000) throw new Error('image de page vide');
+        return { img: img, w: w, h: h };
+    });
+    return Promise.race([shot, timeout]).then(function(res) { clearTimeout(timer); return res; }, function(err) {
+        clearTimeout(timer);
+        document.querySelectorAll('.html2canvas-container').forEach(function(f) { f.remove(); });
+        if (scales.length > 1) return renderPdfPage(pg, scales.slice(1));
+        throw err;
+    });
+}
+
 var _pdfBusy = false;
 function _generatePDFFromElement(el, filename, callback) {
     if (_pdfBusy) return;
     _pdfBusy = true;
-    var savedScroll = window.scrollY, built = null;
+    var savedScroll = window.scrollY, built = null, step = 'préparation';
     var wait = document.createElement('div'); wait.className = 'pdf-wait'; wait.innerHTML = '<div role="status">Création du PDF…</div>';
     document.body.appendChild(wait);
+    // Quoi qu'il arrive, l'écran est débloqué et le bouton peut resservir.
     function done() {
         if (built) built.stage.remove();
+        document.querySelectorAll('.pdf-stage, .html2canvas-container').forEach(function(n) { n.remove(); });
         wait.remove(); _pdfBusy = false; window.scrollTo(0, savedScroll);
     }
     window.scrollTo(0, 0);
-    setTimeout(function() {
-        var chain;
-        try {
-            built = buildPdfPages(el);
-            var skip = ['container', 'header', 'pin-screen', 'settings-modal', 'pdf-stage', 'pdf-wait'];
-            chain = html2pdf().set({
-                margin: [10, 10, 10, 10],
-                filename: filename,
-                image: { type: 'jpeg', quality: 0.95 },
-                html2canvas: { scale: 2, useCORS: true, scrollY: 0, scrollX: 0, logging: false,
-                    ignoreElements: function(n) { return !!n.classList && skip.some(function(c) { return n.classList.contains(c); }); } },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: [] }
+    new Promise(function(ok) { setTimeout(ok, 300); }).then(function() {
+        if (typeof html2canvas === 'undefined' || !window.jspdf) throw new Error('connexion internet absente au chargement, recharger la page');
+        built = buildPdfPages(el);
+        var n = built.pages.length, pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        var chain = Promise.resolve();
+        built.pages.forEach(function(pg, i) {
+            chain = chain.then(function() {
+                step = 'page ' + (i + 1) + ' / ' + n;
+                wait.firstChild.textContent = 'Création du PDF : ' + step;
+                return renderPdfPage(pg, [2, 1.5, 1]);
+            }).then(function(r) {
+                if (i > 0) pdf.addPage();
+                pdf.addImage(r.img, 'JPEG', 10, 10, 190, 190 * r.h / r.w, undefined, 'FAST');
+                pdf.setFontSize(8); pdf.setTextColor(120); pdf.text('Page ' + (i + 1) + ' / ' + n, 200, 292, { align: 'right' });
             });
-            built.pages.forEach(function(pg, i) {
-                if (i > 0) chain = chain.get('pdf').then(function(pdf) { pdf.addPage(); });
-                chain = chain.then(function() { wait.firstChild.textContent = 'Création du PDF : page ' + (i + 1) + ' / ' + built.pages.length; })
-                    .from(pg).toContainer().toCanvas().toPdf();
-            });
-            chain = chain.get('pdf').then(function(pdf) {
-                var n = pdf.internal.getNumberOfPages();
-                for (var i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text('Page ' + i + ' / ' + n, 200, 292, { align: 'right' }); }
-            }).save();
-        } catch(err) { chain = Promise.reject(err); }
-        chain.then(function() { done(); if (callback) callback(); }, function(err) {
-            console.error('PDF error:', err); done();
-            customAlert('Erreur lors de la génération du PDF. Veuillez réessayer.');
-            if (callback) callback();
         });
-    }, 300);
+        return chain.then(function() { step = 'enregistrement'; return pdf.save(filename, { returnPromise: true }); });
+    }).then(function() { done(); if (callback) callback(); }, function(err) {
+        console.error('PDF error:', err); done();
+        customAlert('Le PDF n\'a pas pu être créé (' + step + ' : ' + escHtml((err && err.message) || err) + '). Votre contrôle est toujours là : vous pouvez réessayer.');
+    });
 }
 
 function getMailPlainText() { var b = document.getElementById('mail-body'); return b ? b.innerText : ''; }
