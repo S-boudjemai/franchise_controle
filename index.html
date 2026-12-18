@@ -719,7 +719,7 @@
     <div class="category" data-cat="hygiene">
         <div class="category-header" onclick="togCat(this)">
             <h3><span class="cat-icon">🧹</span> Hygiène et propreté<span class="coef-badge" title="Ces points comptent double dans le score global">×2</span></h3>
-            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 38</span><span class="chevron">▼</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 40</span><span class="chevron">▼</span></div>
         </div>
         <div class="category-body">
             <div class="check-list" id="list-hygiene"></div>
@@ -812,6 +812,28 @@
         <div class="category-body">
             <div class="check-list" id="list-emballage"></div>
             <div class="add-row"><input type="text" id="add-input-emballage" placeholder="Ajouter un point de contrôle..." onkeydown="if(event.key==='Enter')addItem('emballage')"><button class="add-btn" onclick="addItem('emballage')">+ Ajouter</button></div>
+        </div>
+    </div>
+
+    <div class="category" data-cat="tracabilite">
+        <div class="category-header" onclick="togCat(this)">
+            <h3><span class="cat-icon">🔎</span> Traçabilité</h3>
+            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 2</span><span class="chevron">▼</span></div>
+        </div>
+        <div class="category-body">
+            <div class="check-list" id="list-tracabilite"></div>
+            <div class="add-row"><input type="text" id="add-input-tracabilite" placeholder="Ajouter un point de contrôle..." onkeydown="if(event.key==='Enter')addItem('tracabilite')"><button class="add-btn" onclick="addItem('tracabilite')">+ Ajouter</button></div>
+        </div>
+    </div>
+
+    <div class="category" data-cat="documents">
+        <div class="category-header" onclick="togCat(this)">
+            <h3><span class="cat-icon">📁</span> Documents hygiène<span class="coef-badge" title="Ces points comptent double dans le score global">×2</span></h3>
+            <div style="display:flex;align-items:center;gap:8px"><span class="cat-score neutral" data-score>— / 7</span><span class="chevron">▼</span></div>
+        </div>
+        <div class="category-body">
+            <div class="check-list" id="list-documents"></div>
+            <div class="add-row"><input type="text" id="add-input-documents" placeholder="Ajouter un point de contrôle..." onkeydown="if(event.key==='Enter')addItem('documents')"><button class="add-btn" onclick="addItem('documents')">+ Ajouter</button></div>
         </div>
     </div>
 
@@ -1058,7 +1080,9 @@ var DATA = {
             { id:"hg35", label:"Respect du circuit de stockage des produits alimentaires", corrective:"Faire respecter le circuit de stockage : réception, déconditionnement, stockage au sec, au froid positif ou négatif selon le produit, rotation FIFO (premier entré, premier sorti), denrées jamais posées au sol et séparées des produits d'entretien.", reasons:[{"label": "Produits mal rangés", "comment": "Produits alimentaires stockés au mauvais endroit (sec / froid positif / froid négatif) constatés. Les replacer immédiatement et rappeler le circuit de stockage à l'équipe."}, {"label": "FIFO non respecté", "comment": "Rotation des stocks non respectée : produits récents placés devant les plus anciens. Réorganiser selon la règle premier entré, premier sorti."}, {"label": "Denrées au sol / cartons", "comment": "Denrées posées au sol ou cartons extérieurs non retirés en zone de stockage. Déconditionner et ranger immédiatement sur étagère."}] },
             { id:"hg36", label:"Casiers propres et fermés", corrective:"Nettoyer et désinfecter les casiers, puis les maintenir fermés en permanence. Inscrire ce poste au plan de nettoyage.", reasons:[{"label": "Casiers sales", "comment": "Casiers sales constatés. Les nettoyer et les désinfecter immédiatement."}, {"label": "Casiers ouverts", "comment": "Casiers laissés ouverts constatés. Les fermer et rappeler la consigne à l'équipe."}, {"label": "Ne ferment plus", "comment": "Casiers qui ne ferment plus constatés (porte ou serrure abîmée). Réparer ou remplacer sous 7 jours."}] },
             { id:"hg37", label:"Casiers : aucun habit au sol ou mal rangé", corrective:"Ramasser et ranger immédiatement tous les habits et effets personnels dans les casiers. Rien ne doit rester au sol ou sur les casiers.", reasons:[{"label": "Habits au sol", "comment": "Habits posés au sol constatés. Les ranger immédiatement dans les casiers."}, {"label": "Habits mal rangés", "comment": "Habits mal rangés constatés. Ranger chaque tenue dans le casier de l'employé."}, {"label": "Affaires hors casier", "comment": "Effets personnels laissés en dehors des casiers constatés. Les ranger immédiatement et rappeler la consigne à l'équipe."}] },
-            { id:"hg38", label:"Aucun élément en bois ou en carton en cuisine", corrective:"Retirer immédiatement de la cuisine tous les éléments en bois ou en carton et les remplacer par du matériel lisse et lavable (plastique alimentaire, inox).", reasons:[{"label": "Élément en bois", "comment": "Élément en bois constaté en cuisine. Le retirer et le remplacer par un équivalent en plastique alimentaire ou en inox."}, {"label": "Cartons en cuisine", "comment": "Cartons constatés en cuisine. Déconditionner les produits et évacuer les cartons immédiatement."}, {"label": "Bois et carton", "comment": "Éléments en bois et en carton constatés en cuisine. Les retirer immédiatement et rappeler la règle à l'équipe."}] }
+            { id:"hg38", label:"Aucun élément en bois ou en carton en cuisine", corrective:"Retirer immédiatement de la cuisine tous les éléments en bois ou en carton et les remplacer par du matériel lisse et lavable (plastique alimentaire, inox).", reasons:[{"label": "Élément en bois", "comment": "Élément en bois constaté en cuisine. Le retirer et le remplacer par un équivalent en plastique alimentaire ou en inox."}, {"label": "Cartons en cuisine", "comment": "Cartons constatés en cuisine. Déconditionner les produits et évacuer les cartons immédiatement."}, {"label": "Bois et carton", "comment": "Éléments en bois et en carton constatés en cuisine. Les retirer immédiatement et rappeler la règle à l'équipe."}] },
+            { id:"hg39", label:"Siphons au sol propres", corrective:"Démonter, nettoyer et désinfecter tous les siphons de sol (grille et panier). Inscrire ce poste au plan de nettoyage au moins une fois par semaine.", reasons:[{"label": "Siphon sale", "comment": "Siphon de sol sale constaté. Le démonter, le nettoyer et le désinfecter immédiatement."}, {"label": "Siphon bouché / odeurs", "comment": "Siphon de sol bouché ou dégageant des odeurs constaté. Le déboucher et le désinfecter, faire intervenir un plombier si besoin."}, {"label": "Grille manquante ou abîmée", "comment": "Grille de siphon manquante ou abîmée constatée. La remplacer sous 7 jours."}] },
+            { id:"hg40", label:"Pas de bijoux ni de montre en cuisine", corrective:"Faire retirer bijoux et montres avant la prise de poste et les ranger dans les casiers. Rappeler la règle à toute l'équipe (risque de contamination des aliments).", reasons:[{"label": "Bijoux portés", "comment": "Bijoux portés en cuisine constatés (bagues, bracelets, boucles, colliers). Les faire retirer immédiatement."}, {"label": "Montre portée", "comment": "Montre portée en cuisine constatée. La faire retirer immédiatement."}, {"label": "Bijoux ET montre", "comment": "Bijoux et montre portés en cuisine constatés. Les faire retirer immédiatement et rappeler la règle à l'équipe."}] }
         ]
     },
     tablette: {
@@ -1167,6 +1191,25 @@ var DATA = {
             { id:"em5", label:"Set de plateau personnalisé Pizz'alif utilisé", corrective:"Utiliser uniquement l'emballage personnalisé Pizz'alif pour : set de plateau. Retirer tout emballage neutre ou d'une autre marque et commander le stock nécessaire auprès de la franchise.", reasons:[{"label": "Emballage non personnalisé", "comment": "Emballage neutre utilisé à la place de l'emballage personnalisé Pizz'alif (set de plateau). Utiliser uniquement les emballages Pizz'alif."}, {"label": "Autre marque", "comment": "Emballage d'une autre marque constaté (set de plateau). Retirer immédiatement et utiliser l'emballage Pizz'alif."}, {"label": "Rupture de stock", "comment": "Rupture de stock de l'emballage personnalisé Pizz'alif (set de plateau). Commander immédiatement auprès de la franchise et suivre le stock."}] },
             { id:"em6", label:"Papier tacos personnalisé Pizz'alif utilisé", corrective:"Utiliser uniquement l'emballage personnalisé Pizz'alif pour : papier tacos. Retirer tout emballage neutre ou d'une autre marque et commander le stock nécessaire auprès de la franchise.", reasons:[{"label": "Emballage non personnalisé", "comment": "Emballage neutre utilisé à la place de l'emballage personnalisé Pizz'alif (papier tacos). Utiliser uniquement les emballages Pizz'alif."}, {"label": "Autre marque", "comment": "Emballage d'une autre marque constaté (papier tacos). Retirer immédiatement et utiliser l'emballage Pizz'alif."}, {"label": "Rupture de stock", "comment": "Rupture de stock de l'emballage personnalisé Pizz'alif (papier tacos). Commander immédiatement auprès de la franchise et suivre le stock."}] },
             { id:"em7", label:"Boîte tacos personnalisée Pizz'alif utilisée", corrective:"Utiliser uniquement l'emballage personnalisé Pizz'alif pour : boîte tacos. Retirer tout emballage neutre ou d'une autre marque et commander le stock nécessaire auprès de la franchise.", reasons:[{"label": "Emballage non personnalisé", "comment": "Emballage neutre utilisé à la place de l'emballage personnalisé Pizz'alif (boîte tacos). Utiliser uniquement les emballages Pizz'alif."}, {"label": "Autre marque", "comment": "Emballage d'une autre marque constaté (boîte tacos). Retirer immédiatement et utiliser l'emballage Pizz'alif."}, {"label": "Rupture de stock", "comment": "Rupture de stock de l'emballage personnalisé Pizz'alif (boîte tacos). Commander immédiatement auprès de la franchise et suivre le stock."}] }
+        ]
+    },
+    tracabilite: {
+        name: "Traçabilité", icon: "🔎",
+        items: [
+            { id:"tr1", label:"Provenance de la marchandise identique à la franchise", corrective:"Utiliser uniquement les produits et les fournisseurs référencés par la franchise Pizz'alif. Retirer tout produit d'une autre provenance et conserver bons de livraison et étiquettes pour prouver l'origine.", reasons:[{"label": "Fournisseur non référencé", "comment": "Marchandise provenant d'un fournisseur non référencé par la franchise constatée. Retirer le produit et commander auprès des fournisseurs Pizz'alif."}, {"label": "Produit d'une autre marque", "comment": "Produit d'une autre marque que celle imposée par la franchise constaté. Le remplacer immédiatement par le produit référencé."}, {"label": "Provenance non justifiée", "comment": "Impossible de justifier la provenance de la marchandise (bons de livraison ou étiquettes absents). Conserver tous les justificatifs."}] },
+            { id:"tr2", label:"Allergènes affichés pour les clients", corrective:"Afficher en salle, de façon visible et lisible, les allergènes présents dans chaque produit (14 allergènes majeurs, obligation réglementaire) et mettre l'affichage à jour à chaque changement de recette ou de fournisseur.", reasons:[{"label": "Affichage absent", "comment": "Aucun affichage des allergènes pour les clients constaté. Mettre en place l'affichage immédiatement."}, {"label": "Affichage incomplet / pas à jour", "comment": "Affichage des allergènes incomplet ou pas à jour constaté. Le compléter et le mettre à jour sous 48h."}, {"label": "Affichage peu visible", "comment": "Affichage des allergènes peu visible ou illisible pour les clients constaté. Le placer à un endroit visible."}] }
+        ]
+    },
+    documents: {
+        name: "Documents hygiène", icon: "📁", coef: 2,
+        items: [
+            { id:"dh1", label:"Formation HACCP", corrective:"Présenter l'attestation de formation HACCP d'au moins une personne de l'établissement. Inscrire un salarié à la formation si personne n'est formé.", reasons:[{"label": "Attestation absente", "comment": "Attestation de formation HACCP non présentée. La retrouver et la classer avec les documents hygiène."}, {"label": "Aucune personne formée", "comment": "Aucune personne formée à l'HACCP dans l'établissement. Inscrire un salarié à la formation sous 30 jours."}, {"label": "Personne formée partie", "comment": "La personne formée à l'HACCP ne fait plus partie de l'équipe. Former un nouveau salarié sous 30 jours."}] },
+            { id:"dh2", label:"Contrat de dératisation", corrective:"Présenter le contrat de dératisation en cours de validité et les rapports de passage du prestataire. Renouveler le contrat s'il est expiré.", reasons:[{"label": "Contrat absent", "comment": "Contrat de dératisation non présenté. Souscrire ou retrouver le contrat sous 7 jours."}, {"label": "Contrat expiré", "comment": "Contrat de dératisation expiré constaté. Le renouveler sous 7 jours."}, {"label": "Rapports de passage absents", "comment": "Rapports de passage du dératiseur absents. Les demander au prestataire et les classer."}] },
+            { id:"dh3", label:"Contrat de sécurité", corrective:"Présenter le contrat de sécurité en cours de validité et les derniers rapports de vérification. Renouveler le contrat s'il est expiré.", reasons:[{"label": "Contrat absent", "comment": "Contrat de sécurité non présenté. Souscrire ou retrouver le contrat sous 7 jours."}, {"label": "Contrat expiré", "comment": "Contrat de sécurité expiré constaté. Le renouveler sous 7 jours."}, {"label": "Rapports de vérification absents", "comment": "Rapports de vérification de sécurité absents. Les demander au prestataire et les classer."}] },
+            { id:"dh4", label:"Registre du personnel à jour", corrective:"Tenir le registre unique du personnel à jour : chaque entrée et chaque sortie de salarié doit y être inscrite.", reasons:[{"label": "Registre absent", "comment": "Registre du personnel non présenté. Le mettre en place immédiatement."}, {"label": "Registre pas à jour", "comment": "Registre du personnel pas à jour constaté (entrées ou sorties manquantes). Le mettre à jour sous 48h."}, {"label": "Salarié non inscrit", "comment": "Salarié présent non inscrit au registre du personnel constaté. L'inscrire immédiatement."}] },
+            { id:"dh5", label:"Contrats de travail", corrective:"Présenter un contrat de travail signé pour chaque salarié présent et les classer avec les documents du personnel.", reasons:[{"label": "Contrat manquant", "comment": "Contrat de travail manquant pour un ou plusieurs salariés. Établir les contrats sous 48h."}, {"label": "Contrat non signé", "comment": "Contrat de travail non signé constaté. Le faire signer sous 48h."}, {"label": "Contrats non disponibles", "comment": "Contrats de travail non disponibles sur place. Les classer avec les documents du personnel."}] },
+            { id:"dh6", label:"Analyses microbiologiques", corrective:"Présenter les derniers résultats d'analyses microbiologiques. Faire réaliser de nouvelles analyses si elles manquent ou sont trop anciennes et corriger tout résultat non conforme.", reasons:[{"label": "Analyses absentes", "comment": "Aucune analyse microbiologique présentée. Faire réaliser des analyses sous 30 jours."}, {"label": "Analyses trop anciennes", "comment": "Analyses microbiologiques trop anciennes constatées. Faire réaliser de nouvelles analyses."}, {"label": "Résultat non conforme", "comment": "Résultat d'analyse microbiologique non conforme sans action corrective constaté. Mettre en place les actions et refaire une analyse."}] },
+            { id:"dh7", label:"PMS (plan de maîtrise sanitaire)", corrective:"Présenter le plan de maîtrise sanitaire complet et à jour (bonnes pratiques d'hygiène, plan HACCP, traçabilité, gestion des non-conformités).", reasons:[{"label": "PMS absent", "comment": "Plan de maîtrise sanitaire non présenté. Le mettre en place avec l'aide de la franchise."}, {"label": "PMS incomplet", "comment": "Plan de maîtrise sanitaire incomplet constaté. Le compléter sous 30 jours."}, {"label": "PMS pas à jour", "comment": "Plan de maîtrise sanitaire pas à jour constaté. Le mettre à jour sous 30 jours."}] }
         ]
     },
     securite: {
@@ -1303,6 +1346,8 @@ var KPI_GROUPS = [
     { name: 'Coins de production', cats: ['tacos', 'pizzas', 'burgers', 'desserts', 'plonge'], temps: false },
     { name: 'Dépôts & stockage', cats: ['depot'], temps: false },
     { name: 'Emballage personnalisé', cats: ['emballage'], temps: false },
+    { name: 'Traçabilité', cats: ['tracabilite'], temps: false },
+    { name: 'Documents hygiène (×2)', cats: ['documents'], temps: false },
     { name: 'Sécurité (×1,5)', cats: ['securite'], temps: false }
 ];
 
@@ -1542,12 +1587,26 @@ function buildCheckItems() {
     });
 }
 
+// Affiche une température avec une virgule (3.5 -> 3,5). oneDecimal : toujours un chiffre après la virgule.
+function fmtTemp(v, oneDecimal) {
+    var n = parseFloat(String(v).replace(',', '.'));
+    if (isNaN(n)) return String(v);
+    return (oneDecimal ? n.toFixed(1) : String(Math.round(n * 10) / 10)).replace('.', ',');
+}
+
 function getTempOptions(type) {
     var opts = '<option value="">— Temp —</option>';
     var min, max, step;
     if (type === 'hot') { min = 0; max = 90; step = 1; }
     else if (type === 'neg') { min = -20; max = 0; step = 1; }
-    else { min = 0; max = 10; step = 1; }
+    else {
+        // Frigos, saladettes et chambre froide positive : au dixième de degré (0,0 à 10,0 °C)
+        for (var d = 0; d <= 100; d++) {
+            opts += '<option value="' + String(d / 10) + '">' + fmtTemp(d / 10, true) + '°C</option>';
+        }
+        opts += '<option value="autre">✏️ Autre...</option>';
+        return opts;
+    }
     for (var i = min; i <= max; i += step) {
         opts += '<option value="' + i + '">' + i + '°C</option>';
     }
@@ -1558,7 +1617,7 @@ function getTempOptions(type) {
 function handleTempSelect(id, type) {
     var sel = document.getElementById('temp-' + id);
     if (sel.value === 'autre') {
-        customPrompt('Saisir la température :', 'Ex: 3.5').then(function(saisie) {
+        customPrompt('Saisir la température :', 'Ex : 3,5').then(function(saisie) {
             if (saisie !== false && saisie !== '' && saisie !== null) {
                 var val = parseFloat(String(saisie).trim().replace(',', '.'));
                 if (!isNaN(val)) {
@@ -1569,7 +1628,7 @@ function handleTempSelect(id, type) {
                     if (!optionExists) {
                         var newOpt = document.createElement('option');
                         newOpt.value = val;
-                        newOpt.textContent = val + '°C (saisie)';
+                        newOpt.textContent = fmtTemp(val) + '°C (saisie)';
                         sel.insertBefore(newOpt, sel.querySelector('option[value="autre"]'));
                         newOpt.selected = true;
                     }
@@ -2157,10 +2216,10 @@ function generateReport() {
 
         var tPhotos = tempPhotoStore[t.id] || [];
         if (isOk) {
-            tempHtml += '<div class="rpt-block"><div class="rpt-item"><span style="color:var(--green)">✅</span> <span>' + t.label + ' : <strong>' + v.value + '°C</strong> <span style="color:var(--green)">(norme : ' + norme + ')</span></span></div>';
+            tempHtml += '<div class="rpt-block"><div class="rpt-item"><span style="color:var(--green)">✅</span> <span>' + t.label + ' : <strong>' + fmtTemp(v.value) + '°C</strong> <span style="color:var(--green)">(norme : ' + norme + ')</span></span></div>';
         } else {
-            tempHtml += '<div class="rpt-block"><div class="rpt-item"><span style="color:var(--red)">⚠️</span> <span>' + t.label + ' : <strong style="color:var(--red)">' + v.value + '°C</strong> <span style="color:var(--red)">(norme : ' + norme + ')</span>' + (reason ? ' — <em>' + reason + '</em>' : '') + '</span></div>';
-            tempNCs.push({ cat: 'Températures', label: t.label + ' : ' + v.value + '°C (norme : ' + norme + ')', comment: reason || 'Température hors norme' });
+            tempHtml += '<div class="rpt-block"><div class="rpt-item"><span style="color:var(--red)">⚠️</span> <span>' + t.label + ' : <strong style="color:var(--red)">' + fmtTemp(v.value) + '°C</strong> <span style="color:var(--red)">(norme : ' + norme + ')</span>' + (reason ? ' — <em>' + reason + '</em>' : '') + '</span></div>';
+            tempNCs.push({ cat: 'Températures', label: t.label + ' : ' + fmtTemp(v.value) + '°C (norme : ' + norme + ')', comment: reason || 'Température hors norme' });
         }
         tempHtml += photosHtml(tPhotos) + '</div>';
     });
@@ -2340,7 +2399,7 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
         var reasonSel = document.getElementById('temp-reason-sel-' + t.id);
         var reason = (!isOk && reasonSel) ? reasonSel.value : '';
         if (reason === 'Autre') { var rcIn = document.querySelector('#temp-reason-custom-' + t.id + ' input'); if (rcIn && rcIn.value.trim()) reason = rcIn.value.trim(); }
-        if (isOk) { tempOk.push(t.label + ' : ' + v.value + '°C'); }
+        if (isOk) { tempOk.push(t.label + ' : ' + fmtTemp(v.value) + '°C'); }
         else { tempBad.push({ label: t.label, value: v.value, norme: norme, reason: reason }); }
     });
 
@@ -2353,7 +2412,7 @@ function generateMailVersion(storeName, storeAddr, storeSiren, inspector, dateSt
             s += '<p>Des températures hors normes ont été relevées :</p>';
             s += '<ul style="margin:6px 0 12px 20px;padding:0">';
             tempBad.forEach(function(tb) {
-                s += '<li style="margin-bottom:4px;color:#b30000"><strong>' + tb.label + ' : ' + tb.value + '°C</strong> (norme : ' + tb.norme + ')';
+                s += '<li style="margin-bottom:4px;color:#b30000"><strong>' + tb.label + ' : ' + fmtTemp(tb.value) + '°C</strong> (norme : ' + tb.norme + ')';
                 if (tb.reason) s += ' — <em>' + tb.reason + '</em>';
                 s += '</li>';
             });
@@ -3034,6 +3093,8 @@ function initApp() {
     insertBuiltinItems(builtin, ['hg36','hg37','hg38','ta17','sg11','sg12']);
     // 15/12/2026 (2) : tenue du personnel
     insertBuiltinItems(builtin, ['ef11']);
+    // 18/12/2026 : siphons, bijoux et montre (les rubriques Traçabilité et Documents hygiène sont ajoutées d'office)
+    insertBuiltinItems(builtin, ['hg39','hg40']);
     rebuildStoreDropdown(); rebuildInspectorDropdown();
     document.getElementById('ctrl-date').valueAsDate = new Date();
     var now = new Date(); document.getElementById('ctrl-time').value = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
